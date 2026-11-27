@@ -1,0 +1,87 @@
+.audit-actor {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 170px;
+}
+
+.audit-actor__avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background-color: #FFEBF1;
+  color: #F4435A;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+html.dark .audit-actor__avatar {
+  background-color: rgba(244, 143, 177, 0.16);
+  color: #F48FB1;
+}
+
+.audit-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.audit-action-pill--success {
+  background-color: #D4FFC6;
+  color: #166534;
+}
+
+.audit-action-pill--warning {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+
+.audit-action-pill--danger {
+  background-color: #FEE2E2;
+  color: #991B1B;
+}
+
+.audit-action-pill--info {
+  background-color: #DBEAFE;
+  color: #1E40AF;
+}
+
+.audit-action-pill--neutral {
+  background-color: #F3F4F6;
+  color: #374151;
+}
+
+html.dark .audit-action-pill--success {
+  background-color: rgba(34, 197, 94, 0.2);
+  color: #86EFAC;
+}
+
+html.dark .audit-action-pill--warning {
+  background-color: rgba(245, 158, 11, 0.2);
+  color: #FCD34D;
+}
+
+html.dark .audit-action-pill--danger {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #FCA5A5;
+}
+
+html.dark .audit-action-pill--info {
+  background-color: rgba(59, 130, 246, 0.2);
+  color: #93C5FD;
+}
+
+html.dark .audit-action-pill--neutral {
+  background-color: rgba(156, 163, 175, 0.2);
+  color: #E5E7EB;
+}
+

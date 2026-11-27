@@ -1,0 +1,113 @@
+.recent-activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-activity-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 0.85rem 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0.65rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.recent-activity-row:last-child {
+  border-bottom: none;
+}
+
+.recent-activity-row:hover {
+  background-color: var(--bg-surface-subtle);
+}
+
+.recent-activity-row__left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.recent-activity-row__icon {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.recent-activity-row__icon--success {
+  background-color: #D4FFC6;
+  color: #166534;
+}
+
+.recent-activity-row__icon--warning {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+
+.recent-activity-row__icon--danger {
+  background-color: #FEE2E2;
+  color: #991B1B;
+}
+
+.recent-activity-row__icon--info {
+  background-color: #DBEAFE;
+  color: #1E40AF;
+}
+
+.recent-activity-row__icon--neutral {
+  background-color: #F3F4F6;
+  color: #374151;
+}
+
+html.dark .recent-activity-row__icon--success {
+  background-color: rgba(34, 197, 94, 0.2);
+  color: #86EFAC;
+}
+
+html.dark .recent-activity-row__icon--warning {
+  background-color: rgba(245, 158, 11, 0.2);
+  color: #FCD34D;
+}
+
+html.dark .recent-activity-row__icon--danger {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #FCA5A5;
+}
+
+html.dark .recent-activity-row__icon--info {
+  background-color: rgba(59, 130, 246, 0.2);
+  color: #93C5FD;
+}
+
+html.dark .recent-activity-row__icon--neutral {
+  background-color: rgba(156, 163, 175, 0.2);
+  color: #E5E7EB;
+}
+
+.recent-activity-row__time {
+  text-align: right;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .recent-activity-row {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .recent-activity-row__time {
+    text-align: left;
+    padding-left: 2.9rem;
+  }
+}
+

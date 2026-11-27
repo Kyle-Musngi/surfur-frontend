@@ -1,0 +1,42 @@
+.surfur-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.75rem;
+  background-color: #E9FFE4;
+  border: 1px solid #BCE8AD;
+  color: #352633;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.surfur-back-btn:hover {
+  background-color: #D4FFC6;
+  border-color: #9EDB8C;
+}
+
+.surfur-back-btn:active {
+  transform: translateY(1px);
+}
+
+.surfur-back-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #FF81AB;
+}
+
+html.dark .surfur-back-btn {
+  background-color: #223323;
+  border-color: #3A5A3C;
+  color: #D4FFC6;
+}
+
+html.dark .surfur-back-btn:hover {
+  background-color: #2B422D;
+  border-color: #4D7750;
+}
+

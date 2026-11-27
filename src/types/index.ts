@@ -1,14 +1,26 @@
 export type UserRole = 'adopter' | 'shelter_admin' | 'platform_admin';
 
+export interface AssignedShelterSummary {
+  id: string;
+  name: string;
+  slug: string;
+  verification_status: VerificationStatus;
+  is_active: boolean;
+  is_public: boolean;
+  is_archived: boolean;
+}
+
 export interface User {
   id: string;
   email: string;
   full_name: string;
   role: UserRole;
+  is_active?: boolean;
   profile_photo: string;
   phone_number: string;
   city: string;
   email_notifications: boolean;
+  assigned_shelter?: AssignedShelterSummary | null;
   created_at: string;
 }
 
@@ -60,7 +72,7 @@ export interface Pet {
   shelter_name?: string;
   shelter_slug?: string;
   city_name?: string;
-  primary_image?: PetImage | null;
+  primary_image?: string | PetImage | null;
   images?: PetImage[];
   shelter?: Shelter;
   city_detail?: CebuLocation;

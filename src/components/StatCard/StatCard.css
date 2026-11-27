@@ -1,0 +1,88 @@
+.stat-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 1.125rem 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card:hover {
+  box-shadow: 0 6px 18px -6px rgba(53, 38, 51, 0.12);
+}
+
+.stat-card__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-card__value {
+  margin-top: 0.35rem;
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--text-main);
+}
+
+.stat-card__sub {
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.stat-card__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-card__icon--pink {
+  background-color: #FFEBF1;
+  color: #F4435A;
+}
+
+.stat-card__icon--green {
+  background-color: #E9FFE4;
+  color: #1B7A3D;
+}
+
+.stat-card__icon--amber {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+.stat-card__icon--blue {
+  background-color: #DBEAFE;
+  color: #1D4ED8;
+}
+
+html.dark .stat-card__icon--pink {
+  background-color: rgba(244, 143, 177, 0.16);
+  color: #F48FB1;
+}
+
+html.dark .stat-card__icon--green {
+  background-color: rgba(212, 255, 198, 0.14);
+  color: #A7F3D0;
+}
+
+html.dark .stat-card__icon--amber {
+  background-color: rgba(251, 191, 36, 0.15);
+  color: #FCD34D;
+}
+
+html.dark .stat-card__icon--blue {
+  background-color: rgba(96, 165, 250, 0.15);
+  color: #93C5FD;
+}
+

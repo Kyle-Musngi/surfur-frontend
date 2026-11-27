@@ -1,0 +1,28 @@
+@import "../../../styles/dashboardPages.css";
+
+.shelter-mgmt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.shelter-mgmt__btn {
+  padding: 0.28rem 0.55rem;
+  border-radius: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.shelter-mgmt__btn:hover {
+  border-color: var(--accent-pink);
+}
+
+.shelter-mgmt__btn--danger {
+  color: #DC2626;
+  border-color: #FCA5A5;
+}
+
