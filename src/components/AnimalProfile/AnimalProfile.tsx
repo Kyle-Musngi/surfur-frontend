@@ -10,7 +10,10 @@ export function AnimalImageGallery({ pet }: { pet: any }) {
   const primary = getPetPrimaryImageUrl(pet);
   const images = [...new Set<string>([primary, ...(pet.images || []).map((image: any) => resolveMediaUrl(image.image_url))].filter(Boolean))];
   const [index, setIndex] = useState(0);
+  const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
   const selected = Math.min(index, Math.max(0, images.length - 1));
+  const currentUrl = images[selected];
+  const currentUnavailable = !currentUrl || Boolean(failedUrls[currentUrl]);
   const preview = useRef<HTMLDialogElement>(null);
   const move = (step: number) => setIndex((selected + step + images.length) % images.length);
   const keys = (event: React.KeyboardEvent) => {
@@ -18,13 +21,39 @@ export function AnimalImageGallery({ pet }: { pet: any }) {
     if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
   };
+  const countLabel = !images.length
+    ? 'No photograph provided'
+    : currentUnavailable
+      ? images.length === 1
+        ? 'Photograph unavailable (1 stored record)'
+        : `${selected + 1} / ${images.length} photographs (unavailable)`
+      : `${selected + 1} / ${images.length} photographs`;
+
   return <section className="animal-gallery" aria-label={`${pet.name} photograph gallery`} onKeyDown={keys}>
-    <button type="button" className="animal-gallery__main" disabled={!images.length} onClick={() => preview.current?.showModal()} aria-label="Open full-size photograph">
-      <SafeImage src={images[selected]} alt={pet.name} loading="eager" />
-      {!!images.length && <span className="animal-gallery__expand"><Expand size={18} /> View full size</span>}
+    <button
+      type="button"
+      className="animal-gallery__main"
+      disabled={currentUnavailable}
+      onClick={() => { if (!currentUnavailable) preview.current?.showModal(); }}
+      aria-label={currentUnavailable ? 'Photograph unavailable' : 'Open full-size photograph'}
+    >
+      <SafeImage
+        src={currentUrl}
+        alt={pet.name}
+        loading="eager"
+        onStatusChange={(status) => {
+          if (!currentUrl) return;
+          setFailedUrls((prev) => {
+            const nextVal = status === 'unavailable';
+            if (Boolean(prev[currentUrl]) === nextVal) return prev;
+            return { ...prev, [currentUrl]: nextVal };
+          });
+        }}
+      />
+      {!currentUnavailable && <span className="animal-gallery__expand"><Expand size={18} /> View full size</span>}
     </button>
     <div className="animal-gallery__controls">
-      <span>{images.length ? `${selected + 1} / ${images.length} photographs` : 'No photograph provided'}</span>
+      <span>{countLabel}</span>
       {images.length > 1 && <div className="animal-profile__actions">
         <button type="button" aria-label="Previous photograph" onClick={() => move(-1)}><ChevronLeft size={20} /></button>
         <button type="button" aria-label="Next photograph" onClick={() => move(1)}><ChevronRight size={20} /></button>
@@ -35,7 +64,7 @@ export function AnimalImageGallery({ pet }: { pet: any }) {
     </button>)}</div>}
     <dialog ref={preview} className="animal-gallery__dialog" aria-label={`${pet.name} full-size photograph`}>
       <button type="button" className="animal-gallery__close" aria-label="Close photograph preview" onClick={() => preview.current?.close()}><X /></button>
-      <SafeImage src={images[selected]} alt={pet.name} />
+      <SafeImage src={currentUnavailable ? undefined : currentUrl} alt={pet.name} />
       {images.length > 1 && <div className="animal-profile__actions">
         <button type="button" onClick={() => move(-1)} aria-label="Previous full-size photograph"><ChevronLeft /> Previous</button>
         <button type="button" onClick={() => move(1)} aria-label="Next full-size photograph">Next <ChevronRight /></button>

@@ -85,9 +85,21 @@ it('resolves production media safely and keeps primary selection consistent', as
   vi.resetModules();
   const { resolveMediaUrl, getPetPrimaryImageUrl } = await import('../src/utils/media');
   expect(resolveMediaUrl('http://localhost:8000/media/pets/a.jpg')).toBe('https://surfur-backend.onrender.com/media/pets/a.jpg');
-  expect(resolveMediaUrl('http://surfur-backend.onrender.com/media/a.jpg')).toBe('https://surfur-backend.onrender.com/media/a.jpg');
+  expect(resolveMediaUrl('https://surfur-backend.onrender.com/media/a.jpg')).toBe('https://surfur-backend.onrender.com/media/a.jpg');
+  expect(resolveMediaUrl('/media/pets/photo.jpg')).toBe('https://surfur-backend.onrender.com/media/pets/photo.jpg');
+  expect(resolveMediaUrl('https://images.example.org/render?id=42&fmt=webp#hero')).toBe('https://images.example.org/render?id=42&fmt=webp#hero');
+  expect(resolveMediaUrl('https://cdn.example.org/my%20shelter%20photo.png?token=abc')).toBe('https://cdn.example.org/my%20shelter%20photo.png?token=abc');
+  expect(resolveMediaUrl('blob:https://surfur-frontend.vercel.app/temp-preview')).toBe('blob:https://surfur-frontend.vercel.app/temp-preview');
   for (const bad of ['javascript:alert(1)', 'data:image/svg+xml,evil', 'C:\\Users\\private.jpg', 'http://localhost:8000/private.jpg']) expect(resolveMediaUrl(bad)).toBeNull();
   expect(resolveMediaUrl(IMAGE_PLACEHOLDER)).toBe(IMAGE_PLACEHOLDER);
   expect(getPetPrimaryImageUrl({ images: [{ image_url: '/media/a.jpg' }, { is_primary: true, image_url: '/media/b.jpg' }] })).toBe('https://surfur-backend.onrender.com/media/b.jpg');
   vi.unstubAllEnvs(); vi.resetModules();
+});
+
+it('disables full-size preview and indicates unavailability when a stored gallery image fails to load', async () => {
+  await act(async () => root.render(<AnimalImageGallery pet={{ id: '1', name: 'Shani', primary_image: '/media/pets/missing.jpg', images: [{ image_url: '/media/pets/missing.jpg', is_primary: true }] }} />));
+  await act(async () => host.querySelector('.animal-gallery__main img')!.dispatchEvent(new Event('error')));
+  expect(host.querySelector<HTMLButtonElement>('.animal-gallery__main')!.disabled).toBe(true);
+  expect(host.querySelector('.animal-gallery__expand')).toBeNull();
+  expect(host.textContent).toContain('Photograph unavailable (1 stored record)');
 });

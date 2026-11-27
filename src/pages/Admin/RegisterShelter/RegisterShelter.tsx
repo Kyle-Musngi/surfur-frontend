@@ -11,8 +11,75 @@ import { extractResults } from '../../../utils/apiHelpers';
 import { Button } from '../../../components/Button/Button';
 import { ErrorMessage } from '../../../components/ErrorMessage/ErrorMessage';
 import { Spinner } from '../../../components/Spinner/Spinner';
+import { resolveMediaUrl } from '../../../utils/media';
 import type { CebuLocation } from '../../../types';
 import './RegisterShelter.css';
+
+function isValidExternalImageInput(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith('/media/')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function ShelterImagePreview({ label, url }: { label: string; url: string }) {
+  const trimmed = url.trim();
+  const [status, setStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+  const resolved = trimmed ? resolveMediaUrl(trimmed) : null;
+  const isHttpValid = isValidExternalImageInput(trimmed);
+
+  useEffect(() => {
+    if (!trimmed) {
+      setStatus('idle');
+      return;
+    }
+    if (!isHttpValid || !resolved) {
+      setStatus('error');
+      return;
+    }
+    setStatus('loading');
+  }, [trimmed, isHttpValid, resolved]);
+
+  if (!trimmed) return null;
+
+  return (
+    <div className="mt-2 rounded-xl border border-[var(--border-color)] p-2.5 bg-[var(--bg-surface-subtle)] space-y-1.5">
+      <div className="flex items-center justify-between text-[11px] font-semibold">
+        <span>{label} Preview</span>
+        {status === 'loading' && <span className="text-[var(--text-muted)]">Loading preview...</span>}
+        {status === 'loaded' && <span className="text-[#1F5B25] dark:text-[#9BE087]">Image loaded</span>}
+        {status === 'error' && <span className="text-[#C62828] dark:text-[#FF8A80]">Unable to load image</span>}
+      </div>
+      {isHttpValid && resolved ? (
+        <>
+          <img
+            key={resolved}
+            src={resolved}
+            alt={`${label} preview`}
+            referrerPolicy="no-referrer"
+            className={`w-full h-28 object-cover rounded-lg border border-[var(--border-color)] ${status === 'error' ? 'hidden' : ''}`}
+            onLoad={() => setStatus('loaded')}
+            onError={() => setStatus('error')}
+          />
+          {status === 'error' && (
+            <p className="text-[11px] text-[#C62828] dark:text-[#FF8A80]">
+              This URL could not be loaded as an image (it may point to a webpage, return 404, be expired, or block external hotlinking). Please use a direct HTTPS image link.
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="text-[11px] text-[#C62828] dark:text-[#FF8A80]">
+          Please enter a valid direct http(s) image URL (temporary blob: or data: URLs cannot be saved).
+        </p>
+      )}
+    </div>
+  );
+}
 
 const pinIcon = L.divIcon({
   className: 'custom-map-marker-container',
@@ -130,6 +197,11 @@ export function AdminShelterForm({ mode = 'create', shelterId }: ShelterFormProp
       return;
     }
 
+    if (!isValidExternalImageInput(form.profile_image) || !isValidExternalImageInput(form.cover_image)) {
+      setError('Please enter valid http(s) image URLs for Shelter Logo URL and Cover Image URL (or leave them blank).');
+      return;
+    }
+
     const latVal = Number(form.latitude);
     const lngVal = Number(form.longitude);
     if (Number.isNaN(latVal) || latVal < -90 || latVal > 90 || Number.isNaN(lngVal) || lngVal < -180 || lngVal > 180) {
@@ -227,6 +299,7 @@ export function AdminShelterForm({ mode = 'create', shelterId }: ShelterFormProp
               placeholder="https://..."
               className="dash-input w-full"
             />
+            <ShelterImagePreview label="Shelter Logo" url={form.profile_image} />
           </div>
           <div>
             <label className="dash-field-label">Cover Image URL</label>
@@ -237,6 +310,7 @@ export function AdminShelterForm({ mode = 'create', shelterId }: ShelterFormProp
               placeholder="https://..."
               className="dash-input w-full"
             />
+            <ShelterImagePreview label="Cover Image" url={form.cover_image} />
           </div>
         </div>
         <div>

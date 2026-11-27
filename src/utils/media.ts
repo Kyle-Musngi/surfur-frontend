@@ -4,7 +4,7 @@ export function resolveMediaUrl(url?: string | null): string | null {
   if (!url) return null;
   const trimmed = url.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith('/images/')) return trimmed;
+  if (trimmed.startsWith('/images/') || trimmed === '/surfur-logo.jpeg') return trimmed;
   if (trimmed.startsWith('blob:')) return trimmed;
   if (trimmed.includes('\\')) return null;
   try {
