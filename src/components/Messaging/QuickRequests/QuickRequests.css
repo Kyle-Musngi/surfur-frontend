@@ -1,0 +1,46 @@
+.msg-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  background-color: #FFF9FB;
+}
+
+.dark .msg-quick-bar {
+  background-color: #241724;
+}
+
+.msg-quick-btn {
+  padding: 0.35rem 0.7rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: #FFEBF1;
+  color: #9E214F;
+  border: 1px solid #F7C2D4;
+  cursor: pointer;
+}
+
+.msg-quick-btn:hover {
+  background-color: #FFD6E4;
+}
+
+.dark .msg-quick-btn {
+  background-color: #3D2036;
+  color: #FFB3CC;
+  border-color: #6B365C;
+}
+
+.msg-quick-form {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  background-color: #F4FFF1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dark .msg-quick-form {
+  background-color: #1D2B1E;
+}

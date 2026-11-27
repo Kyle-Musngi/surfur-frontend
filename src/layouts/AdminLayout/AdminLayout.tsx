@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import {
   LayoutDashboard,
   Building2,
@@ -8,6 +9,7 @@ import {
   AlertTriangle,
   PawPrint,
   FileCheck2,
+  MessageSquare,
   BarChart3,
   ScrollText,
   Settings,
@@ -23,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { messagingApi } from '../../api/messaging';
 import { ErrorBoundary } from '../../components/ErrorBoundary/ErrorBoundary';
 import './AdminLayout.css';
 
@@ -46,6 +49,7 @@ const NAV_SECTIONS = [
     title: 'Monitoring & Reports',
     items: [
       { to: '/admin/adoptions', label: 'Adoption Monitoring', icon: FileCheck2 },
+      { to: '/admin/messages', label: 'Shelter Messages', icon: MessageSquare, hasUnread: true },
       { to: '/admin/reports', label: 'Reports & Analytics', icon: BarChart3 },
       { to: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText },
     ],
@@ -68,6 +72,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/animals': 'Animal Management',
   '/admin/animals/add': 'Add Animal',
   '/admin/adoptions': 'Adoption Monitoring (Read-Only)',
+  '/admin/messages': 'Shelter Messages',
   '/admin/reports': 'Reports & Analytics',
   '/admin/audit-logs': 'Administrative Audit Logs',
   '/admin/settings': 'Platform Settings',
@@ -81,6 +86,14 @@ export function AdminLayout() {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const { data: unreadData } = useQuery({
+    queryKey: ['messaging-unread-count'],
+    queryFn: () => messagingApi.getUnreadCount(),
+    refetchInterval: () => (document.hidden ? false : 15000),
+    enabled: !!user,
+  });
+  const unreadCount = unreadData?.unread_count || 0;
 
   const pageTitle = ROUTE_TITLES[location.pathname] || 'Platform Administration';
 
@@ -160,7 +173,12 @@ export function AdminLayout() {
                       }
                     >
                       <Icon className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
+                      {!collapsed && <span className="truncate flex-1">{item.label}</span>}
+                      {!collapsed && (item as any).hasUnread && unreadCount > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FF81AB] text-white">
+                          {unreadCount}
+                        </span>
+                      )}
                     </NavLink>
                   );
                 })}

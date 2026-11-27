@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import {
   LayoutDashboard,
   Building2,
   PawPrint,
   FileCheck2,
   History,
+  MessageCircle,
   BarChart3,
   AlertTriangle,
   UserCog,
@@ -19,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { messagingApi } from '../../api/messaging';
 import { ErrorBoundary } from '../../components/ErrorBoundary/ErrorBoundary';
 import './ShelterLayout.css';
 
@@ -34,6 +37,7 @@ const NAV_SECTIONS = [
       { to: '/shelter/animals', label: 'Animal Listings', icon: PawPrint },
       { to: '/shelter/adoptions', label: 'Adoption Applications', icon: FileCheck2 },
       { to: '/shelter/history', label: 'Adoption History', icon: History },
+      { to: '/shelter/contact-admin', label: 'Contact Administrator', icon: MessageCircle, hasUnread: true },
       { to: '/shelter/stray-reports', label: 'Assigned Stray Reports', icon: AlertTriangle },
       { to: '/shelter/statistics', label: 'Shelter Statistics', icon: BarChart3 },
     ],
@@ -50,6 +54,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/shelter/animals': 'Animal Listings (Read-Only)',
   '/shelter/adoptions': 'Adoption Applications',
   '/shelter/history': 'Adoption History',
+  '/shelter/contact-admin': 'Contact Administrator',
   '/shelter/stray-reports': 'Assigned Stray Reports',
   '/shelter/statistics': 'Shelter Statistics',
   '/shelter/account': 'Account Settings',
@@ -62,6 +67,14 @@ export function ShelterLayout() {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const { data: unreadData } = useQuery({
+    queryKey: ['messaging-unread-count'],
+    queryFn: () => messagingApi.getUnreadCount(),
+    refetchInterval: () => (document.hidden ? false : 15000),
+    enabled: !!user,
+  });
+  const unreadCount = unreadData?.unread_count || 0;
 
   const pageTitle = ROUTE_TITLES[location.pathname] || 'Shelter Management';
 
@@ -143,7 +156,12 @@ export function ShelterLayout() {
                       }
                     >
                       <Icon className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
+                      {!collapsed && <span className="truncate flex-1">{item.label}</span>}
+                      {!collapsed && (item as any).hasUnread && unreadCount > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FF81AB] text-white">
+                          {unreadCount}
+                        </span>
+                      )}
                     </NavLink>
                   );
                 })}

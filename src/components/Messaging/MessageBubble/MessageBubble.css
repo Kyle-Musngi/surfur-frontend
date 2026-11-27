@@ -1,0 +1,77 @@
+.msg-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 82%;
+}
+
+@media (min-width: 768px) {
+  .msg-row {
+    max-width: 70%;
+  }
+}
+
+.msg-row--outgoing {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.msg-row--incoming {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.msg-bubble {
+  padding: 0.7rem 0.95rem;
+  border-radius: 1.1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.msg-bubble--outgoing {
+  background-color: #D4FFC6;
+  color: #1B3B1F;
+  border-bottom-right-radius: 0.3rem;
+}
+
+.dark .msg-bubble--outgoing {
+  background-color: #244527;
+  color: #E9FFE4;
+}
+
+.msg-bubble--incoming {
+  background-color: #FFEBF1;
+  color: #352633;
+  border-bottom-left-radius: 0.3rem;
+}
+
+.dark .msg-bubble--incoming {
+  background-color: #382338;
+  color: #FCE4EC;
+}
+
+.msg-request-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  background-color: rgba(255, 129, 171, 0.18);
+  color: #9E214F;
+}
+
+.dark .msg-request-tag {
+  color: #FFB3CC;
+}
+
+.msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}

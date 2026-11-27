@@ -1,0 +1,102 @@
+.msg-conv-list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-right: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+}
+
+.msg-conv-list__top {
+  padding: 0.85rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.msg-conv-list__tabs {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.msg-conv-tab {
+  flex: 1;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.msg-conv-tab--active {
+  background-color: #D4FFC6;
+  color: #1F5B25;
+  border-color: #9BE087;
+}
+
+.dark .msg-conv-tab--active {
+  background-color: #223323;
+  color: #D4FFC6;
+  border-color: #3A5A3C;
+}
+
+.msg-conv-items {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.msg-conv-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.8rem 0.9rem;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.msg-conv-item:hover {
+  background-color: #FFEBF1;
+}
+
+.dark .msg-conv-item:hover {
+  background-color: #382338;
+}
+
+.msg-conv-item--active {
+  background-color: #E9FFE4;
+}
+
+.dark .msg-conv-item--active {
+  background-color: #223323;
+}
+
+.msg-conv-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.msg-conv-unread-badge {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 9999px;
+  background-color: #FF81AB;
+  color: #FFFFFF;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

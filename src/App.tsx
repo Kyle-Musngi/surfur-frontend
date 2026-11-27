@@ -45,6 +45,7 @@ import { AdminAnimalForm } from './pages/Admin/AnimalForm/AdminAnimalForm';
 import { AdoptionMonitoring } from './pages/Admin/AdoptionMonitoring/AdoptionMonitoring';
 import { StrayReportManagement } from './pages/Admin/StrayReportManagement/StrayReportManagement';
 import { AdminReports } from './pages/Admin/Reports/Reports';
+import { ShelterMessages } from './pages/Admin/ShelterMessages/ShelterMessages';
 import { AuditLogs } from './pages/Admin/AuditLogs/AuditLogs';
 import { PlatformSettings } from './pages/Admin/PlatformSettings/PlatformSettings';
 import { DashboardAccountSettings } from './pages/Admin/AccountSettings/AccountSettings';
@@ -57,6 +58,7 @@ import { ShelterAnimalDetails } from './pages/ShelterAdmin/AnimalDetails/AnimalD
 import { AdoptionManagement } from './pages/ShelterAdmin/AdoptionManagement/AdoptionManagement';
 import { AdoptionHistory } from './pages/ShelterAdmin/AdoptionHistory/AdoptionHistory';
 import { AssignedReports } from './pages/ShelterAdmin/AssignedReports/AssignedReports';
+import { ContactAdministrator } from './pages/ShelterAdmin/ContactAdministrator/ContactAdministrator';
 import { ShelterStatistics } from './pages/ShelterAdmin/Statistics/Statistics';
 
 const queryClient = new QueryClient({
@@ -165,6 +167,7 @@ export default function App() {
                     <Route path="animals/add" element={<AdminAnimalForm mode="create" />} />
                     <Route path="animals/:id/edit" element={<AdminAnimalForm mode="edit" />} />
                     <Route path="adoptions" element={<AdoptionMonitoring />} />
+                    <Route path="messages" element={<ShelterMessages />} />
                     <Route path="reports" element={<AdminReports />} />
                     <Route path="audit-logs" element={<AuditLogs />} />
                     <Route path="settings" element={<PlatformSettings />} />
@@ -189,6 +192,7 @@ export default function App() {
                     <Route path="adoptions" element={<AdoptionManagement />} />
                     <Route path="history" element={<AdoptionHistory />} />
                     <Route path="stray-reports" element={<AssignedReports />} />
+                    <Route path="contact-admin" element={<ContactAdministrator />} />
                     <Route path="statistics" element={<ShelterStatistics />} />
                     <Route path="account" element={<DashboardAccountSettings />} />
                     <Route path="*" element={<Navigate to="/shelter/dashboard" replace />} />

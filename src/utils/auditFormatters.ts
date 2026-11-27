@@ -74,6 +74,13 @@ const ACTION_MAP: Record<string, AuditActionMeta> = {
   stray_report_rescue_updated: { label: 'Rescue Progress Updated', tone: 'success', icon: 'check' },
   animal_rescued: { label: 'Animal Successfully Rescued', tone: 'success', icon: 'check' },
   platform_settings_updated: { label: 'Platform Settings Updated', tone: 'warning', icon: 'settings' },
+  shelter_contacted_admin: { label: 'Shelter Contacted Administrator', tone: 'info', icon: 'activity' },
+  admin_replied_shelter: { label: 'Administrator Replied to Shelter', tone: 'info', icon: 'activity' },
+  animal_add_requested: { label: 'Animal Listing Request Submitted', tone: 'info', icon: 'paw' },
+  animal_update_requested: { label: 'Animal Information Update Requested', tone: 'info', icon: 'paw' },
+  shelter_update_requested: { label: 'Shelter Information Update Requested', tone: 'info', icon: 'building' },
+  animal_photo_update_requested: { label: 'Animal Photograph Update Requested', tone: 'info', icon: 'paw' },
+  animal_removal_requested: { label: 'Animal Listing Removal Requested', tone: 'warning', icon: 'paw' },
 };
 
 export function getAuditActionMeta(action: string, metadata?: Record<string, any> | null): AuditActionMeta {

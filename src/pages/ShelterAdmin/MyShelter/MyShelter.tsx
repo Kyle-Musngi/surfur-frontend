@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Globe, Info, Mail, MapPin, Phone } from 'lucide-react';
+import { AlertTriangle, Globe, Info, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { shelterAdminService } from '../../../services/shelterAdminService';
 import { getApiErrorMessage } from '../../../api/client';
 import { resolveMediaUrl } from '../../../utils/media';
@@ -49,14 +50,22 @@ export function MyShelter() {
             Shelter information is managed by the SurFur Platform Administrator. To request updates to your shelter&apos;s information, please contact the SurFur Administrator.
           </span>
         </div>
-        {adminEmail && (
-          <a
-            href={`mailto:${adminEmail}?subject=${encodeURIComponent(`Shelter Update Request: ${shelter.name}`)}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#D4FFC6] text-[#1F5B25] border border-[#9BE087] hover:bg-[#C2F8B1] shrink-0"
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Link
+            to="/shelter/contact-admin?type=update_shelter"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#D4FFC6] text-[#1F5B25] border border-[#9BE087] hover:bg-[#C2F8B1]"
           >
-            <Mail className="h-3.5 w-3.5" /> Contact Administrator
-          </a>
-        )}
+            <MessageCircle className="h-3.5 w-3.5" /> Contact Administrator
+          </Link>
+          {adminEmail && (
+            <a
+              href={`mailto:${adminEmail}?subject=${encodeURIComponent(`Shelter Update Request: ${shelter.name}`)}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-[#2A1A2A] text-[var(--text-primary)] border border-[var(--border-color)]"
+            >
+              <Mail className="h-3.5 w-3.5" /> Email Admin
+            </a>
+          )}
+        </div>
       </div>
 
       <div className="dash-panel space-y-4">

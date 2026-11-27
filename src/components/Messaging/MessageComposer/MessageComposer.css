@@ -1,0 +1,90 @@
+.msg-composer {
+  border-top: 1px solid var(--border-color);
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.msg-composer__previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.msg-composer__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.6rem;
+  font-size: 0.75rem;
+  background-color: #E9FFE4;
+  color: #1F5B25;
+  border: 1px solid #BCE8AD;
+}
+
+.dark .msg-composer__chip {
+  background-color: #223323;
+  color: #D4FFC6;
+  border-color: #3A5A3C;
+}
+
+.msg-composer__bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.msg-composer__input {
+  flex: 1;
+  min-height: 2.5rem;
+  max-height: 8.5rem;
+  resize: none;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.msg-composer__icon-btn {
+  padding: 0.55rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-color);
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.msg-composer__icon-btn:hover {
+  background-color: #FFEBF1;
+  color: #9E214F;
+}
+
+.dark .msg-composer__icon-btn:hover {
+  background-color: #382338;
+  color: #FFB3CC;
+}
+
+.msg-composer__send-btn {
+  padding: 0.55rem 1rem;
+  border-radius: 0.85rem;
+  background-color: #D4FFC6;
+  color: #1F5B25;
+  border: 1px solid #9BE087;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.msg-composer__send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -1,0 +1,43 @@
+.msg-attachments-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+}
+
+.msg-attachment-img-btn {
+  display: block;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.msg-attachment-img {
+  width: 9rem;
+  height: 7rem;
+  object-fit: cover;
+  display: block;
+}
+
+.msg-attachment-pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.7);
+  color: #352633;
+  border: 1px solid rgba(53, 38, 51, 0.15);
+  cursor: pointer;
+}
+
+.dark .msg-attachment-pdf-btn {
+  background-color: rgba(42, 26, 42, 0.85);
+  color: #FCE4EC;
+  border-color: rgba(255, 255, 255, 0.16);
+}

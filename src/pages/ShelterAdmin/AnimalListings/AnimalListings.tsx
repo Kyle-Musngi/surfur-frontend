@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Eye, Info, Search } from 'lucide-react';
+import { Eye, Info, MessageCircle, PlusCircle, Search } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { shelterAdminService } from '../../../services/shelterAdminService';
 import { getApiErrorMessage } from '../../../api/client';
@@ -47,11 +47,25 @@ export function ShelterAnimalListings() {
 
   return (
     <div className="dash-section">
-      <div className="dash-alert-banner dash-alert-banner--info">
-        <Info className="h-4 w-4 shrink-0 mt-0.5" />
-        <span>
-          Animal listings are managed by the SurFur Platform Administrator. If you need to add an animal or request changes to an existing listing, please contact the SurFur Administrator.
-        </span>
+      <div className="dash-alert-banner dash-alert-banner--info flex items-start justify-between gap-3 flex-wrap">
+        <div className="flex items-start gap-2.5 flex-1 min-w-[240px]">
+          <Info className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>
+            Animal listings are managed by the SurFur Platform Administrator. Contact the administrator to request a new animal listing or changes to existing listings.
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Link to="/shelter/contact-admin?type=add_animal">
+            <Button size="sm" variant="primary">
+              <PlusCircle className="h-3.5 w-3.5 mr-1" /> Request to Add an Animal
+            </Button>
+          </Link>
+          <Link to="/shelter/contact-admin">
+            <Button size="sm" variant="outline">
+              <MessageCircle className="h-3.5 w-3.5 mr-1" /> Contact Administrator
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

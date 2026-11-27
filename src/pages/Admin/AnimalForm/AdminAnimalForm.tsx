@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminService } from '../../../services/adminService';
 import { getApiErrorMessage } from '../../../api/client';
@@ -20,6 +20,7 @@ interface AdminAnimalFormProps {
 
 export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -34,7 +35,9 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
     enabled: mode === 'edit' && !!id,
   });
 
-  const [shelterId, setShelterId] = useState('');
+  const [shelterId, setShelterId] = useState(
+    mode === 'create' ? searchParams.get('shelter') || '' : ''
+  );
   const [shelterSearch, setShelterSearch] = useState('');
   const [form, setForm] = useState({
     name: '',
@@ -62,6 +65,32 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
   const [primarySel, setPrimarySel] = useState<{ type: 'existing'; id: number } | { type: 'new'; index: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (mode === 'create') {
+      const rawPrefill = searchParams.get('prefill');
+      if (rawPrefill) {
+        try {
+          const p = JSON.parse(decodeURIComponent(rawPrefill));
+          setForm((prev) => ({
+            ...prev,
+            name: p.name || prev.name,
+            species: p.species || prev.species,
+            breed: p.breed || prev.breed,
+            age_category: p.age_category || prev.age_category,
+            sex: p.sex || prev.sex,
+            size: p.size || prev.size,
+            color: p.color || prev.color,
+            description: p.description || prev.description,
+            personality: p.personality || prev.personality,
+            health_notes: p.health_notes || prev.health_notes,
+          }));
+        } catch {
+          // ignore malformed prefill
+        }
+      }
+    }
+  }, [mode, searchParams]);
 
   useEffect(() => {
     if (existing) {

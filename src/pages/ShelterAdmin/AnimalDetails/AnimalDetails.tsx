@@ -1,6 +1,6 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Info } from 'lucide-react';
+import { Camera, Edit3, Info, MessageCircle } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { shelterAdminService } from '../../../services/shelterAdminService';
 import { getApiErrorMessage } from '../../../api/client';
@@ -56,11 +56,33 @@ export function ShelterAnimalDetails() {
         <BackButton label="Back to Animal Listings" to="/shelter/animals" />
       </div>
 
-      <div className="dash-alert-banner dash-alert-banner--info">
-        <Info className="h-4 w-4 shrink-0 mt-0.5" />
-        <span>
-          Animal listings are managed by the SurFur Platform Administrator. If you need to add an animal or request changes to an existing listing, please contact the SurFur Administrator.
-        </span>
+      <div className="dash-alert-banner dash-alert-banner--info flex items-start justify-between gap-3 flex-wrap">
+        <div className="flex items-start gap-2.5 flex-1 min-w-[240px]">
+          <Info className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>
+            Animal listings are managed by the SurFur Platform Administrator. If you need to add an animal or request changes to an existing listing, please contact the SurFur Administrator.
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Link
+            to={`/shelter/contact-admin?type=update_animal&pet=${pet.id}`}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#D4FFC6] text-[#1F5B25] border border-[#9BE087]"
+          >
+            <Edit3 className="h-3.5 w-3.5" /> Request Information Update
+          </Link>
+          <Link
+            to={`/shelter/contact-admin?type=update_photo&pet=${pet.id}`}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#FFEBF1] text-[#9E214F] border border-[#FF81AB]"
+          >
+            <Camera className="h-3.5 w-3.5" /> Request Photograph Update
+          </Link>
+          <Link
+            to={`/shelter/contact-admin?pet=${pet.id}`}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-[#2A1A2A] border border-[var(--border-color)]"
+          >
+            <MessageCircle className="h-3.5 w-3.5" /> Contact Administrator
+          </Link>
+        </div>
       </div>
 
       <div className="dash-panel space-y-5">
