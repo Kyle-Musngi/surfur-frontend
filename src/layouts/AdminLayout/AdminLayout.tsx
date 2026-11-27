@@ -40,7 +40,7 @@ const NAV_SECTIONS = [
     items: [
       { to: '/admin/shelters', label: 'Shelter Management', icon: Building2 },
       { to: '/admin/shelters/register', label: 'Register Shelter', icon: PlusSquare },
-      { to: '/admin/animals', label: 'Animal Management', icon: PawPrint },
+      { to: '/admin/animals', label: 'Animals Management', icon: PawPrint },
       { to: '/admin/animals/add', label: 'Add Animal', icon: PlusSquare },
       { to: '/admin/users', label: 'User Management', icon: Users },
       { to: '/admin/stray-reports', label: 'Stray Reports', icon: AlertTriangle },
@@ -70,7 +70,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/shelters/register': 'Register New Shelter',
   '/admin/users': 'User Management',
   '/admin/stray-reports': 'Stray Report Management',
-  '/admin/animals': 'Animal Management',
+  '/admin/animals': 'Animals Management',
   '/admin/animals/add': 'Add Animal',
   '/admin/adoptions': 'Adoption Monitoring (Read-Only)',
   '/admin/messages': 'Shelter Messages',

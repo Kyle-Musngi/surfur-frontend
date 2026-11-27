@@ -1,3 +1,4 @@
+import { SafeImage } from '../../../components/SafeImage/SafeImage';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,21 +13,20 @@ import { ErrorMessage } from '../../../components/ErrorMessage/ErrorMessage';
 import { EmptyState } from '../../../components/EmptyState/EmptyState';
 import { StatCard } from '../../../components/StatCard/StatCard';
 import { formatDate } from '../../../utils/formatters';
-import { getPetPrimaryImageUrl, resolveMediaUrl } from '../../../utils/media';
+import { getPetPrimaryImageUrl } from '../../../utils/media';
 import { DEFAULT_PET_IMAGE } from '../../../utils/constants';
 import './AnimalManagement.css';
 
 export function AdminAnimalManagement() {
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [species, setSpecies] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [archivedFilter, setArchivedFilter] = useState('false');
+  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [species, setSpecies] = useState(searchParams.get('species') || '');
+  const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || '');
+  const [archivedFilter, setArchivedFilter] = useState(searchParams.get('archived') || 'false');
   const [shelterId, setShelterId] = useState(searchParams.get('shelter') || '');
-  const [ordering, setOrdering] = useState('-created_at');
-  const [page, setPage] = useState(1);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [ordering, setOrdering] = useState(searchParams.get('ordering') || '-created_at');
+  const [page, setPage] = useState(Math.max(1, Number(searchParams.get('page')) || 1));
   const [archiveTarget, setArchiveTarget] = useState<any | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -49,12 +49,6 @@ export function AdminAnimalManagement() {
       }),
   });
 
-  const { data: detailData } = useQuery({
-    queryKey: ['admin-animal-detail', selectedId],
-    queryFn: () => adminService.getAnimal(selectedId!),
-    enabled: !!selectedId,
-  });
-
   const archiveMutation = useMutation({
     mutationFn: (petId: string) => adminService.archiveAnimal(petId),
     onSuccess: () => {
@@ -75,10 +69,10 @@ export function AdminAnimalManagement() {
   const totalCount = data?.count || 0;
 
   return (
-    <div className="dash-section">
+    <div className="dash-section animals-management">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-black">Centralized Animal Management</h2>
+          <h2 className="text-lg font-black">Centralized Animals Management</h2>
           <p className="text-xs text-[var(--text-muted)]">
             Create, edit, upload photographs, assign shelters, and archive animal listings across all registered shelters.
           </p>
@@ -217,10 +211,10 @@ export function AdminAnimalManagement() {
                   <tr key={pet.id}>
                     <td>
                       <div className="flex items-center gap-2.5">
-                        <img
+                        <SafeImage
                           src={imgUrl}
                           alt={pet.name}
-                          className="h-10 w-10 rounded-lg object-cover border border-[var(--border-color)] shrink-0"
+                          className="h-14 w-14 rounded-xl object-cover border border-[var(--border-color)] shrink-0"
                         />
                         <div>
                           <div className="font-bold">{pet.name}</div>
@@ -243,15 +237,11 @@ export function AdminAnimalManagement() {
                     </td>
                     <td>{formatDate(pet.created_at)}</td>
                     <td>
-                      <div className="flex flex-wrap gap-1.5">
-                        <Button size="sm" variant="outline" onClick={() => setSelectedId(pet.id)}>
-                          <Eye className="h-3.5 w-3.5 mr-1" /> View
-                        </Button>
-                        <Link to={`/admin/animals/${pet.id}/edit`}>
-                          <Button size="sm" variant="outline">
-                            <Edit3 className="h-3.5 w-3.5 mr-1" /> Edit
-                          </Button>
+                      <div className="animals-table-actions">
+                        <Link className="animals-table-link" to={`/admin/animals/${pet.id}`} state={{ returnTo: `/admin/animals?${new URLSearchParams({ search, species, status: statusFilter, archived: archivedFilter, shelter: shelterId, ordering, page: String(page) })}` }}>
+                          <Eye className="h-3.5 w-3.5" /> View
                         </Link>
+                        <Link className="animals-table-link" to={`/admin/animals/${pet.id}/edit`}><Edit3 className="h-3.5 w-3.5" /> Edit</Link>
                         {!pet.is_archived && (
                           <Button
                             size="sm"
@@ -283,49 +273,6 @@ export function AdminAnimalManagement() {
             <Button size="sm" variant="outline" disabled={!data?.next} onClick={() => setPage((p) => p + 1)}>
               Next
             </Button>
-          </div>
-        </div>
-      )}
-
-      {selectedId && detailData && (
-        <div className="dash-modal-backdrop" role="dialog" aria-modal="true">
-          <div className="dash-modal max-w-xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-black">{detailData.name}</h3>
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                className="text-xs font-bold text-[var(--text-muted)] cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div><span className="text-[var(--text-muted)]">Shelter:</span> {detailData.shelter_name}</div>
-              <div><span className="text-[var(--text-muted)]">Species:</span> <span className="capitalize">{detailData.species}</span></div>
-              <div><span className="text-[var(--text-muted)]">Breed:</span> {detailData.breed || '—'}</div>
-              <div><span className="text-[var(--text-muted)]">Status:</span> <StatusBadge status={detailData.adoption_status} /></div>
-              <div><span className="text-[var(--text-muted)]">Age / Sex:</span> <span className="capitalize">{detailData.age_category} · {detailData.sex}</span></div>
-              <div><span className="text-[var(--text-muted)]">Health:</span> {detailData.is_vaccinated ? 'Vaccinated' : 'Unvaccinated'} · {detailData.is_sterilized ? 'Spayed/Neutered' : 'Intact'}</div>
-            </div>
-            {Array.isArray(detailData.images) && detailData.images.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {detailData.images.map((img: any) => (
-                  <img
-                    key={img.id}
-                    src={resolveMediaUrl(img.image_url) || DEFAULT_PET_IMAGE}
-                    alt={detailData.name}
-                    className="h-16 w-16 rounded-xl object-cover border border-[var(--border-color)]"
-                  />
-                ))}
-              </div>
-            )}
-            <p className="text-xs leading-relaxed text-[var(--text-muted)]">{detailData.description}</p>
-            <div className="flex justify-end gap-2">
-              <Link to={`/admin/animals/${detailData.id}/edit`}>
-                <Button size="sm" variant="primary">Edit Animal & Photos</Button>
-              </Link>
-            </div>
           </div>
         </div>
       )}

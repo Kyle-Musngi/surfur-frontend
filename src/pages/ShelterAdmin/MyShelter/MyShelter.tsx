@@ -1,3 +1,4 @@
+import { SafeImage } from '../../../components/SafeImage/SafeImage';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Globe, Info, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
@@ -70,7 +71,7 @@ export function MyShelter() {
 
       <div className="dash-panel space-y-4">
         {coverUrl && (
-          <img
+          <SafeImage
             src={coverUrl}
             alt={`${shelter.name} cover`}
             className="w-full h-40 object-cover rounded-xl border border-[var(--border-color)]"
@@ -78,7 +79,7 @@ export function MyShelter() {
         )}
         <div className="flex flex-wrap items-center gap-4">
           {logoUrl && (
-            <img
+            <SafeImage
               src={logoUrl}
               alt={shelter.name}
               className="h-16 w-16 rounded-2xl object-cover border border-[var(--border-color)]"

@@ -1,3 +1,4 @@
+import { SafeImage } from '../../SafeImage/SafeImage';
 import { Search } from 'lucide-react';
 import type { MessagingConversation } from '../../../api/messaging';
 import { formatDate } from '../../../utils/formatters';
@@ -87,7 +88,7 @@ export function ConversationList({
               onClick={() => onSelect(conv)}
               className={`msg-conv-item ${selectedId === conv.id ? 'msg-conv-item--active' : ''}`}
             >
-              <img
+              <SafeImage
                 src={conv.shelter_logo || '/images/surfur-logo.jpg'}
                 alt={conv.shelter_name}
                 className="msg-conv-avatar"

@@ -1,3 +1,5 @@
+import { IMAGE_ACCEPT, IMAGE_FORMAT_LABEL, isSupportedImage, needsImageConversion } from '../../utils/imageUploads';
+import { SafeImage } from '../../components/SafeImage/SafeImage';
 import './ReportStrayPage.css';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -94,8 +96,8 @@ export function ReportStrayPage() {
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (!file.type.match(/^image\/(png|jpeg|jpg|webp)$/i)) {
-        setError('Please upload a valid image file (JPG, JPEG, PNG, or WebP).');
+      if (!isSupportedImage(file)) {
+        setError('Please select a supported raster photograph. SVG and camera RAW are not accepted.');
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
@@ -455,7 +457,7 @@ export function ReportStrayPage() {
               <div className="flex items-center gap-3">
                 {photoPreview ? (
                   <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#F1D5DF] shrink-0">
-                    <img src={photoPreview} alt="Stray preview" className="w-full h-full object-cover" />
+                    {photoFile && needsImageConversion(photoFile) ? <p role="status" className="p-4">Preview available after upload and conversion.</p> : <SafeImage src={photoPreview} alt="Stray preview" className="w-full h-full object-cover" />}
                     <button
                       type="button"
                       onClick={() => {
@@ -478,7 +480,7 @@ export function ReportStrayPage() {
                   <input
                     type="file"
                     id="stray-photo-upload"
-                    accept="image/png, image/jpeg, image/jpg, image/webp"
+                    accept={IMAGE_ACCEPT}
                     onChange={handlePhotoChange}
                     className="hidden"
                   />
@@ -490,7 +492,7 @@ export function ReportStrayPage() {
                     {photoFileName ? 'Change Photo' : 'Choose Photo File'}
                   </label>
                   <p className="text-[10px] text-[#786875] mt-1 truncate">
-                    {photoFileName || 'Accepts JPG, JPEG, PNG, or WebP up to 5 MB.'}
+                    {photoFileName || `${IMAGE_FORMAT_LABEL}. Max 5 MB; animated images use the first frame.`}
                   </p>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import { IMAGE_ACCEPT, isSupportedImage } from '../../../utils/imageUploads';
 import React, { useRef, useState } from 'react';
 import { Image as ImageIcon, Paperclip, Send, X } from 'lucide-react';
 import './MessageComposer.css';
@@ -35,10 +36,10 @@ export function MessageComposer({
     const next = [...files];
     for (const f of incoming) {
       const ext = f.name.split('.').pop()?.toLowerCase() || '';
-      const isImg = ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
+      const isImg = isSupportedImage(f);
       const isPdf = ext === 'pdf';
       if (!isImg && !isPdf) {
-        onError(`Unsupported format "${f.name}". Allowed: JPG, JPEG, PNG, WEBP, PDF.`);
+        onError(`Unsupported format "${f.name}". Use a supported raster image or PDF.`);
         return;
       }
       if (isImg && f.size > 5 * 1024 * 1024) {
@@ -92,7 +93,7 @@ export function MessageComposer({
         <input
           ref={imageInputRef}
           type="file"
-          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+          accept={IMAGE_ACCEPT}
           multiple
           className="hidden"
           onChange={(e) => {
@@ -116,7 +117,7 @@ export function MessageComposer({
           type="button"
           onClick={() => imageInputRef.current?.click()}
           className="msg-composer__icon-btn"
-          title="Attach photograph (JPG, PNG, WEBP, max 5 MB)"
+          title="Attach photograph (supported raster formats, max 5 MB)"
           aria-label="Attach photograph"
         >
           <ImageIcon className="h-4 w-4" />
@@ -149,7 +150,7 @@ export function MessageComposer({
           className="msg-composer__send-btn"
         >
           <Send className="h-4 w-4" />
-          <span>{sending ? 'Sending...' : 'Send'}</span>
+          <span>{sending ? 'Processing / Sending...' : 'Send'}</span>
         </button>
       </div>
     </div>

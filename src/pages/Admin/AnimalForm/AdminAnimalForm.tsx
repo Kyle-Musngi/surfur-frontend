@@ -194,7 +194,7 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
   return (
     <form onSubmit={handleSubmit} className="dash-section animal-form">
       <div>
-        <BackButton label="Back to Animal Management" to="/admin/animals" />
+        <BackButton label="Back to Animals Management" to="/admin/animals" />
       </div>
 
       {error && <ErrorMessage message={error} />}

@@ -1,3 +1,4 @@
+import { SafeImage } from '../SafeImage/SafeImage';
 import './PetCard.css';
 import React from 'react';
 import { Link } from 'react-router-dom';
@@ -50,7 +51,7 @@ export function PetCard({ pet, onFavoriteToggle }: PetCardProps) {
     <div className="bg-white dark:bg-[#2A1A2A] rounded-2xl shadow-xs border border-[#F1D5DF] dark:border-[#4D2E4D] overflow-hidden hover:shadow-md transition-all duration-200 flex flex-col group">
       <div className="relative aspect-4/3 overflow-hidden bg-[#FCE4EC]/50 dark:bg-[#382338]">
         {primaryImage && !imgError ? (
-          <img
+          <SafeImage
             src={primaryImage}
             alt={`${pet.name} the ${pet.species}`}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

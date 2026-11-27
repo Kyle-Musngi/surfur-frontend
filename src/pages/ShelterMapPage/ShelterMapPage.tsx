@@ -1,3 +1,4 @@
+import { SafeImage } from '../../components/SafeImage/SafeImage';
 import './ShelterMapPage.css';
 import React, { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -369,7 +370,7 @@ export function ShelterMapPage() {
                   <div className="flex items-start gap-3">
                     {/* Shelter Thumbnail */}
                     <div className="relative shrink-0">
-                      <img
+                      <SafeImage
                         src={s.profile_image || 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=120&h=120&fit=crop&q=80'}
                         alt={s.name}
                         className="w-14 h-14 rounded-2xl object-cover border border-[#F1D5DF] dark:border-[#4D2E4D]"
@@ -566,7 +567,7 @@ export function ShelterMapPage() {
           {selectedShelter && mobileView === 'map' && (
             <div className="md:hidden absolute bottom-4 left-4 right-4 z-[500] p-3 rounded-2xl bg-white dark:bg-[#2A1A2A] border-2 border-[#F4435A] dark:border-[#F48FB1] shadow-xl flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <img
+                <SafeImage
                   src={
                     selectedShelter.profile_image ||
                     'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=80&h=80&fit=crop&q=80'

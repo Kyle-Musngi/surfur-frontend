@@ -1,3 +1,4 @@
+import { SafeImage } from '../../../components/SafeImage/SafeImage';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -109,7 +110,7 @@ export function MyStrayReportsPage() {
                   <tr key={r.id}>
                     <td>
                       {imgUrl ? (
-                        <img
+                        <SafeImage
                           src={imgUrl}
                           alt={r.report_number}
                           className="stray-thumb"
@@ -172,7 +173,7 @@ export function MyStrayReportsPage() {
               {selected.rescued_at && <p><strong>Rescued At:</strong> {formatDate(selected.rescued_at)}</p>}
               {selected.resolved_at && <p><strong>Resolved At:</strong> {formatDate(selected.resolved_at)}</p>}
               {resolveMediaUrl(selected.photo_url || selected.image_urls?.[0]) && (
-                <img
+                <SafeImage
                   src={resolveMediaUrl(selected.photo_url || selected.image_urls?.[0])!}
                   alt={selected.report_number}
                   className="w-full max-w-[220px] rounded-xl border border-[var(--border-color)] object-cover cursor-pointer mt-2"
@@ -228,7 +229,7 @@ export function MyStrayReportsPage() {
           >
             <X className="h-5 w-5" />
           </button>
-          <img
+          <SafeImage
             src={lightboxUrl}
             alt="Stray report preview"
             className="max-h-[88vh] max-w-[92vw] rounded-2xl object-contain"

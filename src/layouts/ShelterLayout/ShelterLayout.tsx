@@ -35,7 +35,7 @@ const NAV_SECTIONS = [
     title: 'Shelter Management',
     items: [
       { to: '/shelter/my-shelter', label: 'My Shelter', icon: Building2 },
-      { to: '/shelter/animals', label: 'Animal Listings', icon: PawPrint },
+      { to: '/shelter/animals', label: 'Animals Listings', icon: PawPrint },
       { to: '/shelter/adoptions', label: 'Adoption Applications', icon: FileCheck2 },
       { to: '/shelter/history', label: 'Adoption History', icon: History },
       { to: '/shelter/contact-admin', label: 'Contact Administrator', icon: MessageCircle, hasUnread: true },
@@ -52,7 +52,7 @@ const NAV_SECTIONS = [
 const ROUTE_TITLES: Record<string, string> = {
   '/shelter/dashboard': 'Shelter Dashboard',
   '/shelter/my-shelter': 'My Shelter (Read-Only)',
-  '/shelter/animals': 'Animal Listings (Read-Only)',
+  '/shelter/animals': 'Animals Listings (Read-Only)',
   '/shelter/adoptions': 'Adoption Applications',
   '/shelter/history': 'Adoption History',
   '/shelter/contact-admin': 'Contact Administrator',

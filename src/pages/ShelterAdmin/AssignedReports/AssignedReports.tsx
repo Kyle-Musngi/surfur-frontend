@@ -1,3 +1,4 @@
+import { SafeImage } from '../../../components/SafeImage/SafeImage';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
@@ -80,7 +81,7 @@ export function AssignedReports() {
                   <tr key={r.id}>
                     <td>
                       {imgUrl ? (
-                        <img
+                        <SafeImage
                           src={imgUrl}
                           alt={r.report_number}
                           className="stray-thumb"
@@ -185,7 +186,7 @@ export function AssignedReports() {
           >
             <X className="h-5 w-5" />
           </button>
-          <img
+          <SafeImage
             src={lightboxUrl}
             alt="Stray report preview"
             className="max-h-[88vh] max-w-[92vw] rounded-2xl object-contain"

@@ -125,7 +125,7 @@ export function AdminDashboard() {
           tone="blue"
         />
         <StatCard
-          label="Animal Listings"
+          label="Animals Listings"
           value={stats.total_animals}
           subtitle={`${stats.available_dogs ?? '—'} dogs · ${stats.available_cats ?? '—'} cats available`}
           icon={<PawPrint className="h-5 w-5" />}

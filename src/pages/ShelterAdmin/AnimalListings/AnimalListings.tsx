@@ -1,3 +1,4 @@
+import { SafeImage } from '../../../components/SafeImage/SafeImage';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -46,7 +47,7 @@ export function ShelterAnimalListings() {
   });
 
   return (
-    <div className="dash-section">
+    <div className="dash-section shelter-animals-listings">
       <div className="dash-alert-banner dash-alert-banner--info flex items-start justify-between gap-3 flex-wrap">
         <div className="flex items-start gap-2.5 flex-1 min-w-[240px]">
           <Info className="h-4 w-4 shrink-0 mt-0.5" />
@@ -70,7 +71,7 @@ export function ShelterAnimalListings() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-black">Animal Listings (Read-Only)</h2>
+          <h2 className="text-lg font-black">Animals Listings (Read-Only)</h2>
           <p className="text-xs text-[var(--text-muted)]">
             View animals currently assigned to {user?.assigned_shelter?.name}.
           </p>
@@ -131,10 +132,10 @@ export function ShelterAnimalListings() {
                   <tr key={pet.id}>
                     <td>
                       <div className="flex items-center gap-2.5">
-                        <img
+                        <SafeImage
                           src={imgUrl}
                           alt={pet.name}
-                          className="h-10 w-10 rounded-lg object-cover border border-[var(--border-color)] shrink-0"
+                          className="h-14 w-14 rounded-lg object-cover border border-[var(--border-color)] shrink-0"
                         />
                         <span className="font-bold">{pet.name}</span>
                       </div>
@@ -150,10 +151,8 @@ export function ShelterAnimalListings() {
                       <StatusBadge status={pet.adoption_status} />
                     </td>
                     <td>
-                      <Link to={`/shelter/animals/${pet.id}`}>
-                        <Button size="sm" variant="outline">
+                      <Link to={`/shelter/animals/${pet.id}`} className="surfur-back-btn">
                           <Eye className="h-3.5 w-3.5 mr-1" /> View Details
-                        </Button>
                       </Link>
                     </td>
                   </tr>

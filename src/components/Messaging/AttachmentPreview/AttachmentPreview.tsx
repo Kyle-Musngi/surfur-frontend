@@ -1,3 +1,4 @@
+import { SafeImage } from '../../SafeImage/SafeImage';
 import { useEffect, useState } from 'react';
 import { Download, FileText } from 'lucide-react';
 import { messagingApi, type MessagingAttachment } from '../../../api/messaging';
@@ -59,7 +60,7 @@ function AuthenticatedAttachmentItem({ attachment }: { attachment: MessagingAtta
         title={`Download ${attachment.original_filename}`}
       >
         {blobUrl ? (
-          <img src={blobUrl} alt={attachment.original_filename} className="msg-attachment-img" />
+          <SafeImage src={blobUrl} alt={attachment.original_filename} className="msg-attachment-img" />
         ) : (
           <div className="msg-attachment-img flex items-center justify-center text-[11px] text-[var(--text-muted)]">
             Loading...

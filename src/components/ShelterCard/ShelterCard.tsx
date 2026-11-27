@@ -1,3 +1,4 @@
+import { SafeImage } from '../SafeImage/SafeImage';
 import './ShelterCard.css';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, CheckCircle, Mail, Building2 } from 'lucide-react';
@@ -29,7 +30,7 @@ export function ShelterCard({ shelter }: ShelterCardProps) {
       <div>
         {/* Dedicated Cover Photo Container - Completely separate from info, no negative margins */}
         <div className="relative w-full h-48 sm:h-52 bg-[#FCE4EC]/40 dark:bg-[#1E121E] overflow-hidden border-b border-[#F1D5DF] dark:border-[#4D2E4D]">
-          <img
+          <SafeImage
             src={coverUrl}
             alt={`${shelter.name} cover`}
             className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
@@ -61,7 +62,7 @@ export function ShelterCard({ shelter }: ShelterCardProps) {
         <div className="p-5 space-y-3.5">
           <div className="flex items-start gap-3">
             {hasDistinctLogo ? (
-              <img
+              <SafeImage
                 src={shelter.profile_image}
                 alt={`${shelter.name} logo`}
                 className="w-12 h-12 rounded-2xl object-cover shrink-0 border border-[#F1D5DF] dark:border-[#4D2E4D] bg-white dark:bg-[#2A1A2A] shadow-xs"

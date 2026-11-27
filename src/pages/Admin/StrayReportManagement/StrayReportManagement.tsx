@@ -1,3 +1,4 @@
+import { SafeImage } from '../../../components/SafeImage/SafeImage';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
@@ -160,7 +161,7 @@ export function StrayReportManagement() {
                   <tr key={r.id}>
                     <td>
                       {imgUrl ? (
-                        <img
+                        <SafeImage
                           src={imgUrl}
                           alt={r.report_number}
                           className="stray-thumb"
@@ -248,7 +249,7 @@ export function StrayReportManagement() {
             </div>
             <div>
               {resolveMediaUrl(editing.photo_url || editing.image_urls?.[0]) ? (
-                <img
+                <SafeImage
                   src={resolveMediaUrl(editing.photo_url || editing.image_urls?.[0])!}
                   alt={editing.report_number}
                   className="max-h-44 rounded-xl border border-[var(--border-color)] object-cover cursor-pointer"
@@ -375,7 +376,7 @@ export function StrayReportManagement() {
           >
             <X className="h-5 w-5" />
           </button>
-          <img
+          <SafeImage
             src={lightboxUrl}
             alt="Stray report preview"
             className="max-h-[88vh] max-w-[92vw] rounded-2xl object-contain"

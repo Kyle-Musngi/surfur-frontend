@@ -1,3 +1,4 @@
+import { SafeImage } from '../../components/SafeImage/SafeImage';
 import './HomePage.css';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -26,7 +27,7 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFEBF1] dark:bg-[#FCE4EC]/15 border border-[#FF81AB]/40 text-gray-900 dark:text-[#FCE4EC] text-xs font-bold backdrop-blur-xs">
-              <img
+              <SafeImage
                 src="/images/sulfor-logo.jpeg"
                 alt="SurFur"
                 className="w-5 h-5 rounded-md object-contain"
@@ -58,7 +59,7 @@ export function HomePage() {
 
           <div className="lg:col-span-5 relative">
             <div className="relative mx-auto max-w-md rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-white/20 bg-white dark:bg-[#2A1A2A]">
-              <img
+              <SafeImage
                 src="https://images.unsplash.com/photo-1543852786-1cf6624b9987?w=800&h=650&fit=crop&q=80"
                 alt="Happy rescued cat and dog companions in the Philippines"
                 className="w-full h-72 sm:h-96 object-cover"
@@ -188,7 +189,7 @@ export function HomePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {events.slice(0, 2).map((ev) => (
                 <div key={ev.id} className="bg-white dark:bg-[#2A1A2A] rounded-3xl p-5 sm:p-6 border border-[#F1D5DF] dark:border-[#4D2E4D] shadow-xs flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center">
-                  <img
+                  <SafeImage
                     src={ev.cover_photo || 'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=300&h=300&fit=crop&q=80'}
                     alt={ev.title}
                     className="w-full sm:w-36 h-40 sm:h-36 rounded-2xl object-cover shrink-0"

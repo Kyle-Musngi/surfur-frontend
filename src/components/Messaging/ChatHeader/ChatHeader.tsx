@@ -1,3 +1,4 @@
+import { SafeImage } from '../../SafeImage/SafeImage';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import './ChatHeader.css';
 
@@ -23,7 +24,7 @@ export function ChatHeader({ title, subtitle, avatarUrl, verified, onBackMobile 
             <ArrowLeft className="h-4 w-4" />
           </button>
         )}
-        <img
+        <SafeImage
           src={avatarUrl || '/images/surfur-logo.jpg'}
           alt={title}
           className="msg-chat-header__avatar"

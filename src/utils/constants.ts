@@ -42,5 +42,5 @@ export const INQUIRY_STATUS_COLORS: Record<string, string> = {
   completed: 'bg-[#FFEBF1] text-[#C62845] dark:bg-[#253826] dark:text-[#DDF5D5]',
 };
 
-export const DEFAULT_PET_IMAGE = 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600&h=450&fit=crop&q=80';
+export const DEFAULT_PET_IMAGE = '/images/animal-placeholder.svg';
 export const DEFAULT_SHELTER_IMAGE = 'https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=600&h=450&fit=crop&q=80';

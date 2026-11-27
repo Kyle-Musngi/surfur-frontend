@@ -4,13 +4,22 @@ export function resolveMediaUrl(url?: string | null): string | null {
   if (!url) return null;
   const trimmed = url.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
-    return trimmed;
-  }
-  if (trimmed.startsWith('/')) {
-    return `${API_BASE_URL}${trimmed}`;
-  }
-  return `${API_BASE_URL}/${trimmed}`;
+  if (trimmed.startsWith('/images/')) return trimmed;
+  if (trimmed.startsWith('blob:')) return trimmed;
+  if (trimmed.includes('\\')) return null;
+  try {
+    const base = new URL(API_BASE_URL);
+    const parsed = new URL(trimmed, `${base.origin}/`);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
+    const localBase = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname);
+    if (local && !localBase) {
+      if (!parsed.pathname.startsWith('/media/')) return null;
+      return `${base.origin}${parsed.pathname}${parsed.search}`;
+    }
+    if (base.protocol === 'https:' && parsed.hostname === base.hostname) parsed.protocol = 'https:';
+    return parsed.href;
+  } catch { return null; }
 }
 
 export function getPetPrimaryImageUrl(pet: any): string | null {

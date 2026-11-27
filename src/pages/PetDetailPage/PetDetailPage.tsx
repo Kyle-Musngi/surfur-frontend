@@ -1,3 +1,4 @@
+import { SafeImage } from '../../components/SafeImage/SafeImage';
 import './PetDetailPage.css';
 import React, { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -190,7 +191,7 @@ export function PetDetailPage() {
         <div className="lg:col-span-7 space-y-4">
           <div className="relative rounded-3xl overflow-hidden bg-[#FCE4EC]/50 dark:bg-[#2A1A2A] aspect-4/3 border border-[#F1D5DF] dark:border-[#4D2E4D]">
             {currentDisplayImg ? (
-              <img
+              <SafeImage
                 src={currentDisplayImg}
                 alt={pet.name}
                 className="w-full h-full object-cover"
@@ -226,7 +227,7 @@ export function PetDetailPage() {
                       currentDisplayImg === thumbUrl ? 'border-[#F4435A] shadow-md scale-105' : 'border-transparent opacity-70'
                     }`}
                   >
-                    <img src={thumbUrl} alt={img.alt_text || pet.name} className="w-full h-full object-cover" />
+                    <SafeImage src={thumbUrl} alt={img.alt_text || pet.name} className="w-full h-full object-cover" />
                   </button>
                 );
               })}
@@ -368,7 +369,7 @@ export function PetDetailPage() {
           <div className="bg-white dark:bg-[#2A1A2A] rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-[#F1D5DF] dark:border-[#4D2E4D] my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-4 border-b border-[#F1D5DF] dark:border-[#4D2E4D]">
               <div className="flex items-center gap-2">
-                <img
+                <SafeImage
                   src="/images/sulfor-logo.jpeg"
                   alt="SurFur"
                   className="w-8 h-8 rounded-lg object-contain"

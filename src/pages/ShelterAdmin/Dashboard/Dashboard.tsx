@@ -68,7 +68,7 @@ export function ShelterAdminDashboard() {
         <div className="flex flex-wrap gap-2">
           <Link to="/shelter/animals">
             <Button size="sm" variant="outline">
-              <PawPrint className="h-4 w-4 mr-1.5" /> View Animal Listings
+              <PawPrint className="h-4 w-4 mr-1.5" /> View Animals Listings
             </Button>
           </Link>
           <Link to="/shelter/my-shelter">
@@ -91,7 +91,7 @@ export function ShelterAdminDashboard() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          label="Total Animal Listings"
+          label="Total Animals Listings"
           value={data.total_animals}
           subtitle={`${data.available_animals ?? 0} available (${data.available_dogs ?? 0} dogs · ${data.available_cats ?? 0} cats)`}
           icon={<PawPrint className="h-5 w-5" />}

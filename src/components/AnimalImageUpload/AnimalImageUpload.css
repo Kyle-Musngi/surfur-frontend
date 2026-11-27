@@ -7,6 +7,8 @@
   text-align: center;
 }
 
+.animal-upload-conversion { display: grid; place-content: center; height: 100%; padding: 1rem 1rem 2.5rem; font-size: .75rem; text-align: center; overflow-wrap: anywhere; color: var(--text-muted); }
+
 .animal-upload-zone--dragging {
   border-color: #FF81AB;
   background-color: #FFEBF1;

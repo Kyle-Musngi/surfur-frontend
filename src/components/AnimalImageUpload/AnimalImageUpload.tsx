@@ -1,3 +1,5 @@
+import { IMAGE_ACCEPT, IMAGE_FORMAT_LABEL, isSupportedImage, needsImageConversion } from '../../utils/imageUploads';
+import { SafeImage } from '../SafeImage/SafeImage';
 import React, { useState } from 'react';
 import { Star, Upload, X } from 'lucide-react';
 import { resolveMediaUrl } from '../../utils/media';
@@ -56,16 +58,17 @@ export function AnimalImageUpload({
 
     const valid: NewPetFile[] = [];
     for (const file of incoming) {
-      if (!file.type.match(/^image\/(png|jpeg|jpg|webp)$/i)) {
-        onError('Unsupported format. Please upload JPG, JPEG, PNG, or WebP images.');
+      if (!isSupportedImage(file)) {
+        onError(`Unsupported format. Supported: ${IMAGE_FORMAT_LABEL}.`);
         return;
       }
       if (file.size > maxSizeMb * 1024 * 1024) {
         onError(`"${file.name}" exceeds the ${maxSizeMb} MB file size limit.`);
         return;
       }
-      valid.push({ file, previewUrl: URL.createObjectURL(file) });
+
     }
+    for (const file of incoming) valid.push({ file, previewUrl: URL.createObjectURL(file) });
     onError('');
     onAddFiles(valid);
   };
@@ -77,7 +80,7 @@ export function AnimalImageUpload({
           Animal Photos ({totalCount}/{maxImages})
         </span>
         <span className="text-[11px] text-[var(--text-muted)]">
-          JPG, JPEG, PNG, WebP · Max {maxSizeMb} MB each
+          {IMAGE_FORMAT_LABEL} · Max {maxSizeMb} MB each
         </span>
       </div>
 
@@ -98,7 +101,7 @@ export function AnimalImageUpload({
           id="animal-multi-upload"
           type="file"
           multiple
-          accept="image/png,image/jpeg,image/jpg,image/webp"
+          accept={IMAGE_ACCEPT}
           onChange={(e) => {
             processFiles(e.target.files);
             e.target.value = '';
@@ -107,7 +110,7 @@ export function AnimalImageUpload({
         />
         <Upload className="h-6 w-6 mx-auto text-[#F4435A] mb-1.5" />
         <p className="text-xs font-semibold text-[var(--text-main)]">
-          Drag & drop animal photos here, or{' '}
+          Animated images use the first frame. Drag & drop animal photos here, or{' '}
           <label htmlFor="animal-multi-upload" className="text-[#F4435A] font-bold underline cursor-pointer">
             Browse Files
           </label>
@@ -124,7 +127,7 @@ export function AnimalImageUpload({
             const resolved = resolveMediaUrl(img.image_url) || '';
             return (
               <div key={`ex-${img.id}`} className={`animal-upload-card ${isPrimary ? 'animal-upload-card--primary' : ''}`}>
-                <img src={resolved} alt="Animal" />
+                <SafeImage src={resolved} alt="Animal" />
                 {isPrimary && <span className="animal-upload-badge">Primary</span>}
                 <div className="animal-upload-card__actions">
                   <button
@@ -155,7 +158,7 @@ export function AnimalImageUpload({
                 : !primarySelection && activeExisting.length === 0 && idx === 0;
             return (
               <div key={`new-${idx}`} className={`animal-upload-card ${isPrimary ? 'animal-upload-card--primary' : ''}`}>
-                <img src={item.previewUrl} alt={item.file.name} />
+                {needsImageConversion(item.file) ? <div className="animal-upload-conversion" role="status">{item.file.name}<br />Preview available after upload and conversion</div> : <SafeImage src={item.previewUrl} alt={item.file.name} />}
                 {isPrimary && <span className="animal-upload-badge">Primary</span>}
                 <div className="animal-upload-card__actions">
                   <button

@@ -1,1 +1,5 @@
 @import "../../../styles/dashboardPages.css";
+
+.shelter-animals-listings .dash-table { min-width: 660px; }
+.shelter-animals-listings .dash-table td { vertical-align: middle; }
+.shelter-animals-listings .dash-table a:focus-visible { outline: 3px solid #FF81AB; outline-offset: 3px; }

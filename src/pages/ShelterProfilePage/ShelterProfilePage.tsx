@@ -1,3 +1,4 @@
+import { SafeImage } from '../../components/SafeImage/SafeImage';
 import './ShelterProfilePage.css';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -72,7 +73,7 @@ export function ShelterProfilePage() {
 
       {/* Cover Header */}
       <div className="relative w-full aspect-21/9 sm:aspect-16/6 min-h-[260px] max-h-[460px] bg-[#FFEBF1] dark:bg-[#1E121E] overflow-hidden border-y border-[#F1D5DF] dark:border-[#4D2E4D]">
-        <img
+        <SafeImage
           src={shelter.cover_image || DEFAULT_SHELTER_IMAGE}
           alt={shelter.name}
           className="w-full h-full object-cover object-center"
@@ -80,7 +81,7 @@ export function ShelterProfilePage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 absolute inset-0 flex items-end pb-6 sm:pb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 text-white">
-            <img
+            <SafeImage
               src={shelter.profile_image || DEFAULT_SHELTER_IMAGE}
               alt={shelter.name}
               className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-4 border-white dark:border-[#2A1A2A] shadow-xl bg-white dark:bg-[#2A1A2A]"

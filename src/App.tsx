@@ -1,3 +1,4 @@
+import { AdminAnimalDetails } from './pages/Admin/AnimalDetails/AnimalDetails';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './contexts/AuthContext';
@@ -165,6 +166,7 @@ export default function App() {
                     <Route path="stray-reports" element={<StrayReportManagement />} />
                     <Route path="animals" element={<AdminAnimalManagement />} />
                     <Route path="animals/add" element={<AdminAnimalForm mode="create" />} />
+                    <Route path="animals/:id" element={<AdminAnimalDetails />} />
                     <Route path="animals/:id/edit" element={<AdminAnimalForm mode="edit" />} />
                     <Route path="adoptions" element={<AdoptionMonitoring />} />
                     <Route path="messages" element={<ShelterMessages />} />

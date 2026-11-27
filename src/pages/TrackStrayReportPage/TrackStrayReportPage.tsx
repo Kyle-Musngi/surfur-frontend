@@ -1,3 +1,4 @@
+import { SafeImage } from '../../components/SafeImage/SafeImage';
 import './TrackStrayReportPage.css';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -132,7 +133,7 @@ export function TrackStrayReportPage() {
               <p><strong>Landmark:</strong> {report.location_description}</p>
               <p><strong>Assigned Shelter:</strong> {report.assigned_organization_name || 'Pending Assignment'}</p>
               {resolveMediaUrl(report.photo_url) && (
-                <img
+                <SafeImage
                   src={resolveMediaUrl(report.photo_url)!}
                   alt={report.report_number}
                   className="w-full max-w-[200px] rounded-xl border border-[var(--border-color)] object-cover mt-2"

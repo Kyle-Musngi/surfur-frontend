@@ -1,0 +1,32 @@
+@import '../../styles/dashboardPages.css';
+.animal-profile { width: 100%; min-width: 0; display: grid; gap: 1.25rem; container-type: inline-size; container-name: animal-profile; }
+.animal-profile__header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
+.animal-profile h2 { font-size: clamp(1.5rem, 3cqi, 2.25rem); font-weight: 900; overflow-wrap: anywhere; }
+.animal-profile h3 { font-size: 1.125rem; font-weight: 800; margin-bottom: 1rem; }
+.animal-profile h4 { font-size: .9rem; font-weight: 700; margin-top: 1rem; }
+.animal-profile p { white-space: pre-wrap; line-height: 1.65; overflow-wrap: anywhere; }
+.animal-profile__eyebrow { color: var(--text-muted); font-size: .875rem; }
+.animal-profile__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.animal-profile__grid > * { min-width: 0; }
+.animal-profile__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; }
+.animal-profile__facts dt { color: var(--text-muted); font-size: .875rem; }
+.animal-profile__facts dd { font-weight: 600; overflow-wrap: anywhere; text-transform: capitalize; }
+.animal-profile__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: .5rem; }
+.animal-profile__actions a, .animal-profile__actions button { min-height: 40px; }
+.animal-profile button:focus-visible, .animal-profile a:focus-visible { outline: 3px solid #FF81AB; outline-offset: 3px; }
+.animal-gallery__main { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--bg-surface-subtle); border-radius: 1rem; overflow: hidden; cursor: zoom-in; }
+.animal-gallery__main img { width: 100%; height: 100%; object-fit: contain; }
+.animal-gallery__expand { position: absolute; bottom: .75rem; right: .75rem; display: flex; gap: .5rem; background: var(--bg-surface); padding: .5rem; border-radius: .5rem; font-size: .875rem; }
+.animal-gallery__controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin: .75rem 0; font-size: .875rem; }
+.animal-gallery button:not(.animal-gallery__main) { padding: .4rem; border-radius: .65rem; border: 1px solid var(--border-color); cursor: pointer; }
+.animal-gallery__thumbnails { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: .5rem; }
+.animal-gallery__thumbnails img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .5rem; }
+.animal-gallery__thumbnails [aria-pressed=true] { outline: 3px solid #FF81AB; outline-offset: -3px; }
+.animal-gallery__dialog { margin: auto; max-width: 94vw; max-height: 94dvh; width: 1000px; background: var(--bg-surface); color: var(--text-main); border-radius: 1rem; padding: 3rem 1rem 1rem; }
+.animal-gallery__dialog::backdrop { background: rgb(0 0 0 / .75); }
+.animal-gallery__dialog > img { width: 100%; height: 70dvh; object-fit: contain; }
+.animal-gallery__close { position: absolute; top: .5rem; right: .5rem; }
+.animal-management-notice { display: grid; gap: .75rem; }
+.animal-management-notice h3 { margin: 0; }
+@container animal-profile (min-width: 48rem) { .animal-profile__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container animal-profile (max-width: 28rem) { .animal-management-notice .animal-profile__actions > a { width: 100%; justify-content: center; } }
