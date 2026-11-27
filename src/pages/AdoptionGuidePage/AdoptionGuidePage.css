@@ -1,4 +1,356 @@
 .adoption-guide-page {
   width: 100%;
   min-width: 0;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+@media (min-width: 640px) {
+  .adoption-guide-page {
+    padding: 3rem 1.5rem 4rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .adoption-guide-page {
+    padding: 3.5rem 2rem 4.5rem;
+  }
+}
+
+/* Header */
+.adoption-guide-header {
+  text-align: center;
+  max-width: 42rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.adoption-guide-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 9999px;
+  background-color: #E9FFE4;
+  border: 1px solid #BCE8AD;
+  color: #1F5B25;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.dark .adoption-guide-badge {
+  background-color: #223323;
+  border-color: #3A5A3C;
+  color: #D4FFC6;
+}
+
+.adoption-guide-title {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: #352633;
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .adoption-guide-title {
+    font-size: 2.375rem;
+  }
+}
+
+.dark .adoption-guide-title {
+  color: #FCE4EC;
+}
+
+.adoption-guide-subtitle {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: #6B5C69;
+  margin: 0;
+}
+
+.dark .adoption-guide-subtitle {
+  color: #D7C6D5;
+}
+
+/* Six-Step Grid */
+.adoption-steps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .adoption-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+.adoption-step-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  background-color: #FFFFFF;
+  border: 1px solid #F1D5DF;
+  box-shadow: 0 2px 10px rgba(53, 38, 51, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  min-width: 0;
+}
+
+.adoption-step-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(53, 38, 51, 0.08);
+  border-color: #FF81AB;
+}
+
+.dark .adoption-step-card {
+  background-color: #2A1A2A;
+  border-color: #4D2E4D;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.dark .adoption-step-card:hover {
+  border-color: #FF81AB;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.adoption-step-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.adoption-step-number-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.adoption-step-card--green .adoption-step-number-pill {
+  background-color: #E9FFE4;
+  color: #1F5B25;
+  border: 1px solid #BCE8AD;
+}
+
+.dark .adoption-step-card--green .adoption-step-number-pill {
+  background-color: #223323;
+  color: #D4FFC6;
+  border-color: #3A5A3C;
+}
+
+.adoption-step-card--pink .adoption-step-number-pill {
+  background-color: #FFEBF1;
+  color: #B02458;
+  border: 1px solid #F7C2D4;
+}
+
+.dark .adoption-step-card--pink .adoption-step-number-pill {
+  background-color: #3D2036;
+  color: #FFB3CC;
+  border-color: #6B365C;
+}
+
+.adoption-step-icon-box {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.adoption-step-card--green .adoption-step-icon-box {
+  background-color: #E9FFE4;
+  color: #246A2B;
+  border: 1px solid #D4FFC6;
+}
+
+.dark .adoption-step-card--green .adoption-step-icon-box {
+  background-color: #223323;
+  color: #D4FFC6;
+  border-color: #3A5A3C;
+}
+
+.adoption-step-card--pink .adoption-step-icon-box {
+  background-color: #FFEBF1;
+  color: #D83A70;
+  border: 1px solid #FF81AB;
+}
+
+.dark .adoption-step-card--pink .adoption-step-icon-box {
+  background-color: #3D2036;
+  color: #FF81AB;
+  border-color: #6B365C;
+}
+
+.adoption-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.adoption-step-title {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 800;
+  color: #352633;
+  margin: 0;
+}
+
+.dark .adoption-step-title {
+  color: #FCE4EC;
+}
+
+.adoption-step-desc {
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: #635461;
+  margin: 0;
+}
+
+.dark .adoption-step-desc {
+  color: #D2C0D0;
+}
+
+/* Call-to-Action Section */
+.adoption-guide-cta {
+  background: linear-gradient(135deg, #E9FFE4 0%, #FFEBF1 100%);
+  border: 1px solid #BCE8AD;
+  border-radius: 1.75rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .adoption-guide-cta {
+    padding: 2.75rem 2.5rem;
+  }
+}
+
+.dark .adoption-guide-cta {
+  background: linear-gradient(135deg, #1E2E20 0%, #341E32 100%);
+  border-color: #4D2E4D;
+}
+
+.adoption-guide-cta-title {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 900;
+  color: #352633;
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .adoption-guide-cta-title {
+    font-size: 1.875rem;
+  }
+}
+
+.dark .adoption-guide-cta-title {
+  color: #FCE4EC;
+}
+
+.adoption-guide-cta-desc {
+  max-width: 36rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #5C4E5A;
+  margin: 0;
+}
+
+.dark .adoption-guide-cta-desc {
+  color: #D7C6D5;
+}
+
+.adoption-guide-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.875rem;
+  margin-top: 0.5rem;
+}
+
+.adoption-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.9rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.adoption-cta-btn:focus-visible {
+  outline: 2px solid #FF81AB;
+  outline-offset: 2px;
+}
+
+.adoption-cta-btn--primary {
+  background-color: #D4FFC6;
+  color: #1A4E20;
+  border: 1px solid #9BE087;
+  box-shadow: 0 2px 8px rgba(31, 91, 37, 0.1);
+}
+
+.adoption-cta-btn--primary:hover {
+  background-color: #C2F8B1;
+  transform: translateY(-1px);
+}
+
+.dark .adoption-cta-btn--primary {
+  background-color: #2E5231;
+  color: #E9FFE4;
+  border-color: #4D8551;
+}
+
+.dark .adoption-cta-btn--primary:hover {
+  background-color: #39663D;
+}
+
+.adoption-cta-btn--secondary {
+  background-color: #FFFFFF;
+  color: #9E214F;
+  border: 1px solid #FF81AB;
+}
+
+.adoption-cta-btn--secondary:hover {
+  background-color: #FFEBF1;
+  transform: translateY(-1px);
+}
+
+.dark .adoption-cta-btn--secondary {
+  background-color: #2A1A2A;
+  color: #FFB3CC;
+  border-color: #FF81AB;
+}
+
+.dark .adoption-cta-btn--secondary:hover {
+  background-color: #3D2036;
 }

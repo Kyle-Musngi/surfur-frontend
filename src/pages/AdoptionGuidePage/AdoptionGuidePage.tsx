@@ -1,68 +1,130 @@
 import './AdoptionGuidePage.css';
-import { useQuery } from '@tanstack/react-query';
-import { articlesApi } from '../../api/articles';
-import { Spinner } from '../../components/Spinner/Spinner';
-import { BookOpen, ShieldAlert } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  Globe,
+  PawPrint,
+  ClipboardList,
+  MessageCircle,
+  ClipboardCheck,
+  Heart,
+  Building2,
+  ArrowRight,
+} from 'lucide-react';
+
+interface AdoptionStep {
+  number: number;
+  title: string;
+  description: string;
+  accent: 'green' | 'pink';
+  Icon: typeof Globe;
+}
+
+const ADOPTION_STEPS: AdoptionStep[] = [
+  {
+    number: 1,
+    title: 'Step 1: Visit the SurFur Website',
+    description:
+      'Open SurFur using your phone, tablet, or computer. Explore the website to discover pets currently available for adoption.',
+    accent: 'green',
+    Icon: Globe,
+  },
+  {
+    number: 2,
+    title: 'Step 2: Browse Available Pets',
+    description:
+      'Explore the available pet listings. Browse through the dogs and cats and find a companion that matches your preferences and lifestyle.',
+    accent: 'pink',
+    Icon: PawPrint,
+  },
+  {
+    number: 3,
+    title: 'Step 3: View Pet Information',
+    description:
+      'Select a pet that interests you and carefully review its available information, such as its name, age, breed, description, and other details provided by the shelter.',
+    accent: 'green',
+    Icon: ClipboardList,
+  },
+  {
+    number: 4,
+    title: 'Step 4: Contact the Shelter or Animal Organization',
+    description:
+      "Once you find a pet you wish to adopt, use the contact information or adoption instructions provided in the listing to reach the responsible shelter or animal organization. Ask about the pet's availability and adoption requirements.",
+    accent: 'pink',
+    Icon: MessageCircle,
+  },
+  {
+    number: 5,
+    title: 'Step 5: Complete the Adoption Requirements',
+    description:
+      'Coordinate with the shelter and follow its adoption process. This may include submitting an application, providing necessary information, attending an interview, or participating in a meet-and-greet.',
+    accent: 'green',
+    Icon: ClipboardCheck,
+  },
+  {
+    number: 6,
+    title: 'Step 6: Welcome Your New Furry Family Member!',
+    description:
+      'Once your adoption is approved, prepare your home and welcome your new companion. Provide proper food, shelter, veterinary care, attention, and lots of love!',
+    accent: 'pink',
+    Icon: Heart,
+  },
+];
 
 export function AdoptionGuidePage() {
-  const { data: articlesData, isLoading } = useQuery({
-    queryKey: ['articles'],
-    queryFn: () => articlesApi.list(),
-  });
-
-  const articles = articlesData?.results || [];
-
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      <div className="text-center space-y-2 max-w-2xl mx-auto">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE4EC] dark:bg-[#382338] text-[#F4435A] dark:text-[#F48FB1] text-xs font-bold">
-          <BookOpen className="h-3.5 w-3.5" /> Educational Resources
+    <div className="adoption-guide-page">
+      <header className="adoption-guide-header">
+        <div className="adoption-guide-badge">
+          <PawPrint className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>SurFur Adoption Guide</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black text-[#352633] dark:text-[#FCE4EC] tracking-tight">
-          Responsible Adoption & Pet Care Guide
-        </h1>
-        <p className="text-xs sm:text-sm text-[#786875] dark:text-[#C9B8C7] leading-relaxed">
-          Helpful guidance on preparing your home, nutrition, vet schedules, and caring for rescued Aspins and Puspins in Cebu.
+        <h1 className="adoption-guide-title">Your Journey to Pet Adoption</h1>
+        <p className="adoption-guide-subtitle">
+          Finding your new furry companion starts here. Follow these six simple steps to begin your
+          adoption journey with SurFur.
         </p>
-      </div>
+      </header>
 
-      <div className="bg-amber-50/80 dark:bg-amber-950/30 p-4 rounded-2xl border border-amber-200 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-3">
-        <ShieldAlert className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-        <p className="text-[11px] leading-relaxed">
-          <strong>Veterinary Disclaimer:</strong> The articles and advice on this platform are for general educational purposes. Always consult a licensed veterinarian in Cebu for personalized diagnoses and medical treatment.
-        </p>
-      </div>
-
-      {isLoading ? (
-        <Spinner size="lg" />
-      ) : articles.length > 0 ? (
-        <div className="space-y-6">
-          {articles.map((art) => (
-            <article key={art.id} className="bg-white dark:bg-[#2A1A2A] p-6 sm:p-8 rounded-3xl border border-[#F1D5DF] dark:border-[#4D2E4D] shadow-xs space-y-4">
-              <div className="flex items-center gap-2 text-xs text-[#786875] dark:text-[#C9B8C7]">
-                <span className="font-bold text-[#F4435A] dark:text-[#F48FB1] px-2 py-0.5 rounded-md bg-[#FCE4EC] dark:bg-[#382338]">
-                  {art.category_name}
-                </span>
-                <span>•</span>
-                <span>{new Date(art.published_at).toLocaleDateString()}</span>
+      <section aria-label="Six-step pet adoption process" className="adoption-steps-grid">
+        {ADOPTION_STEPS.map(({ number, title, description, accent, Icon }) => (
+          <article
+            key={number}
+            className={`adoption-step-card adoption-step-card--${accent}`}
+          >
+            <div className="adoption-step-card-top">
+              <span className="adoption-step-number-pill">Step {number} of 6</span>
+              <div className="adoption-step-icon-box" aria-hidden="true">
+                <Icon className="h-5 w-5" />
               </div>
-              <h2 className="text-2xl font-black text-[#352633] dark:text-[#FCE4EC]">{art.title}</h2>
-              <p className="text-xs sm:text-sm text-[#786875] dark:text-[#C9B8C7] leading-relaxed font-medium">
-                {art.excerpt}
-              </p>
-              {art.content && (
-                <div className="pt-4 border-t border-[#F1D5DF] dark:border-[#4D2E4D] text-xs sm:text-sm text-[#352633] dark:text-[#FCE4EC] leading-relaxed whitespace-pre-line space-y-3">
-                  {art.content}
-                </div>
-              )}
-            </article>
-          ))}
+            </div>
+            <div className="adoption-step-body">
+              <h2 className="adoption-step-title">{title}</h2>
+              <p className="adoption-step-desc">{description}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className="adoption-guide-cta" aria-labelledby="adoption-cta-heading">
+        <h2 id="adoption-cta-heading" className="adoption-guide-cta-title">
+          Ready to Meet Your New Best Friend?
+        </h2>
+        <p className="adoption-guide-cta-desc">
+          Give a loving home to a pet in need. Explore our available dogs and cats and start your
+          adoption journey today.
+        </p>
+        <div className="adoption-guide-cta-actions">
+          <Link to="/pets" className="adoption-cta-btn adoption-cta-btn--primary">
+            <PawPrint className="h-4 w-4" aria-hidden="true" />
+            <span>Find a Pet</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link to="/shelters" className="adoption-cta-btn adoption-cta-btn--secondary">
+            <Building2 className="h-4 w-4" aria-hidden="true" />
+            <span>Browse Shelters</span>
+          </Link>
         </div>
-      ) : (
-        <div className="bg-white dark:bg-[#2A1A2A] p-8 rounded-3xl border border-[#F1D5DF] dark:border-[#4D2E4D] text-center text-xs text-[#786875] dark:text-[#C9B8C7]">
-          Educational guides are currently being prepared by the Cebu welfare team.
-        </div>
-      )}
+      </section>
     </div>
   );
 }
