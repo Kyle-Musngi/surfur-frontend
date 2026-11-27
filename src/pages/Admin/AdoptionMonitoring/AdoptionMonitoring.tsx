@@ -46,7 +46,7 @@ export function AdoptionMonitoring() {
       <div className="dash-alert-banner dash-alert-banner--warning">
         <Eye className="h-4 w-4 shrink-0 mt-0.5" />
         <span>
-          <strong>Read-Only Monitoring:</strong> All adoption approvals, rejections, and completions are handled exclusively by the respective Shelter Administrator. Applicant verification documents are hidden to protect personal privacy.
+          <strong>Read-Only Monitoring:</strong> Adoption applications are managed by the assigned Shelter Administrator. Platform Administrators can monitor adoption activity and progress but cannot make adoption decisions.
         </span>
       </div>
 

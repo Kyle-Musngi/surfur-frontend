@@ -40,7 +40,8 @@ import { RegisterShelter } from './pages/Admin/RegisterShelter/RegisterShelter';
 import { EditShelter } from './pages/Admin/EditShelter/EditShelter';
 import { ShelterAccounts } from './pages/Admin/ShelterAccounts/ShelterAccounts';
 import { UserManagement } from './pages/Admin/UserManagement/UserManagement';
-import { AnimalMonitoring } from './pages/Admin/AnimalMonitoring/AnimalMonitoring';
+import { AdminAnimalManagement } from './pages/Admin/AnimalManagement/AnimalManagement';
+import { AdminAnimalForm } from './pages/Admin/AnimalForm/AdminAnimalForm';
 import { AdoptionMonitoring } from './pages/Admin/AdoptionMonitoring/AdoptionMonitoring';
 import { StrayReportManagement } from './pages/Admin/StrayReportManagement/StrayReportManagement';
 import { AdminReports } from './pages/Admin/Reports/Reports';
@@ -51,8 +52,8 @@ import { DashboardAccountSettings } from './pages/Admin/AccountSettings/AccountS
 // Shelter Admin Pages
 import { ShelterAdminDashboard } from './pages/ShelterAdmin/Dashboard/Dashboard';
 import { MyShelter } from './pages/ShelterAdmin/MyShelter/MyShelter';
-import { AnimalManagement } from './pages/ShelterAdmin/AnimalManagement/AnimalManagement';
-import { AnimalForm } from './pages/ShelterAdmin/AnimalForm/AnimalForm';
+import { ShelterAnimalListings } from './pages/ShelterAdmin/AnimalListings/AnimalListings';
+import { ShelterAnimalDetails } from './pages/ShelterAdmin/AnimalDetails/AnimalDetails';
 import { AdoptionManagement } from './pages/ShelterAdmin/AdoptionManagement/AdoptionManagement';
 import { AdoptionHistory } from './pages/ShelterAdmin/AdoptionHistory/AdoptionHistory';
 import { AssignedReports } from './pages/ShelterAdmin/AssignedReports/AssignedReports';
@@ -160,7 +161,9 @@ export default function App() {
                     <Route path="shelters/:id/accounts" element={<ShelterAccounts />} />
                     <Route path="users" element={<UserManagement />} />
                     <Route path="stray-reports" element={<StrayReportManagement />} />
-                    <Route path="animals" element={<AnimalMonitoring />} />
+                    <Route path="animals" element={<AdminAnimalManagement />} />
+                    <Route path="animals/add" element={<AdminAnimalForm mode="create" />} />
+                    <Route path="animals/:id/edit" element={<AdminAnimalForm mode="edit" />} />
                     <Route path="adoptions" element={<AdoptionMonitoring />} />
                     <Route path="reports" element={<AdminReports />} />
                     <Route path="audit-logs" element={<AuditLogs />} />
@@ -181,9 +184,8 @@ export default function App() {
                     <Route index element={<Navigate to="/shelter/dashboard" replace />} />
                     <Route path="dashboard" element={<ShelterAdminDashboard />} />
                     <Route path="my-shelter" element={<MyShelter />} />
-                    <Route path="animals" element={<AnimalManagement />} />
-                    <Route path="animals/add" element={<AnimalForm mode="create" />} />
-                    <Route path="animals/:id/edit" element={<AnimalForm mode="edit" />} />
+                    <Route path="animals" element={<ShelterAnimalListings />} />
+                    <Route path="animals/:id" element={<ShelterAnimalDetails />} />
                     <Route path="adoptions" element={<AdoptionManagement />} />
                     <Route path="history" element={<AdoptionHistory />} />
                     <Route path="stray-reports" element={<AssignedReports />} />

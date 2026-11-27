@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { PawPrint, Clock, CheckCircle2, PlusCircle, AlertTriangle } from 'lucide-react';
+import { PawPrint, Clock, CheckCircle2, Building2, History, AlertTriangle } from 'lucide-react';
 import { shelterAdminService } from '../../../services/shelterAdminService';
 import { getApiErrorMessage } from '../../../api/client';
 import { StatCard } from '../../../components/StatCard/StatCard';
@@ -65,15 +65,25 @@ export function ShelterAdminDashboard() {
           <StatusBadge status={data.verification_status} />
           <StatusBadge status={data.is_public ? 'public' : 'draft'} label={data.is_public ? 'Published' : 'Unpublished'} />
         </div>
-        <div className="flex gap-2">
-          <Link to="/shelter/animals/add">
-            <Button size="sm" variant="primary">
-              <PlusCircle className="h-4 w-4 mr-1.5" /> Add Animal
+        <div className="flex flex-wrap gap-2">
+          <Link to="/shelter/animals">
+            <Button size="sm" variant="outline">
+              <PawPrint className="h-4 w-4 mr-1.5" /> View Animal Listings
+            </Button>
+          </Link>
+          <Link to="/shelter/my-shelter">
+            <Button size="sm" variant="outline">
+              <Building2 className="h-4 w-4 mr-1.5" /> View My Shelter
             </Button>
           </Link>
           <Link to="/shelter/adoptions">
+            <Button size="sm" variant="primary">
+              Review Adoption Applications
+            </Button>
+          </Link>
+          <Link to="/shelter/history">
             <Button size="sm" variant="outline">
-              Review Applications
+              <History className="h-4 w-4 mr-1.5" /> View Adoption History
             </Button>
           </Link>
         </div>

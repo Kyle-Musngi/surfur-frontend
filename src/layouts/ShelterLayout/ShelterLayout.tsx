@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   Building2,
   PawPrint,
-  PlusCircle,
   FileCheck2,
   History,
   BarChart3,
@@ -32,8 +31,7 @@ const NAV_SECTIONS = [
     title: 'Shelter Management',
     items: [
       { to: '/shelter/my-shelter', label: 'My Shelter', icon: Building2 },
-      { to: '/shelter/animals', label: 'Animal Management', icon: PawPrint },
-      { to: '/shelter/animals/add', label: 'Add Animal', icon: PlusCircle },
+      { to: '/shelter/animals', label: 'Animal Listings', icon: PawPrint },
       { to: '/shelter/adoptions', label: 'Adoption Applications', icon: FileCheck2 },
       { to: '/shelter/history', label: 'Adoption History', icon: History },
       { to: '/shelter/stray-reports', label: 'Assigned Stray Reports', icon: AlertTriangle },
@@ -48,9 +46,8 @@ const NAV_SECTIONS = [
 
 const ROUTE_TITLES: Record<string, string> = {
   '/shelter/dashboard': 'Shelter Dashboard',
-  '/shelter/my-shelter': 'My Shelter Profile',
-  '/shelter/animals': 'Animal Management',
-  '/shelter/animals/add': 'Add New Animal',
+  '/shelter/my-shelter': 'My Shelter (Read-Only)',
+  '/shelter/animals': 'Animal Listings (Read-Only)',
   '/shelter/adoptions': 'Adoption Applications',
   '/shelter/history': 'Adoption History',
   '/shelter/stray-reports': 'Assigned Stray Reports',

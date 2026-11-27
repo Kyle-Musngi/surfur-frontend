@@ -58,27 +58,27 @@ export function AdminDashboard() {
 
   return (
     <div className="dash-section">
-      {/* Quick Actions (No Add Animal button for Platform Admin) */}
+      {/* Quick Actions */}
       <div className="admin-quick-actions">
         <Link to="/admin/shelters/register" className="admin-quick-btn">
           <PlusSquare className="h-4 w-4 text-[#F4435A]" />
-          <span>Register New Shelter</span>
+          <span>Register Shelter</span>
         </Link>
-        <Link to="/admin/shelters" className="admin-quick-btn">
-          <Building2 className="h-4 w-4 text-[#10B981]" />
-          <span>Manage Shelters</span>
-        </Link>
-        <Link to="/admin/users" className="admin-quick-btn">
-          <Users className="h-4 w-4 text-[#3B82F6]" />
-          <span>Manage Users</span>
+        <Link to="/admin/animals/add" className="admin-quick-btn">
+          <PlusSquare className="h-4 w-4 text-[#10B981]" />
+          <span>Add Animal</span>
         </Link>
         <Link to="/admin/animals" className="admin-quick-btn">
           <PawPrint className="h-4 w-4 text-[#F59E0B]" />
-          <span>View Animal Monitoring</span>
+          <span>Manage Animals</span>
         </Link>
         <Link to="/admin/adoptions" className="admin-quick-btn">
           <FileCheck2 className="h-4 w-4 text-[#EC4899]" />
-          <span>View Adoption Monitoring</span>
+          <span>Monitor Adoptions</span>
+        </Link>
+        <Link to="/admin/shelters" className="admin-quick-btn">
+          <Building2 className="h-4 w-4 text-[#3B82F6]" />
+          <span>Manage Shelters</span>
         </Link>
         <Link to="/admin/stray-reports" className="admin-quick-btn">
           <AlertTriangle className="h-4 w-4 text-[#EF4444]" />

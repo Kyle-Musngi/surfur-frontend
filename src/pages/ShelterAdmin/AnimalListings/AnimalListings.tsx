@@ -1,47 +1,31 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PlusCircle, Search } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { Eye, Info, Search } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { shelterAdminService } from '../../../services/shelterAdminService';
 import { getApiErrorMessage } from '../../../api/client';
 import { extractResults } from '../../../utils/apiHelpers';
+import { getPetPrimaryImageUrl } from '../../../utils/media';
+import { DEFAULT_PET_IMAGE } from '../../../utils/constants';
 import { StatusBadge } from '../../../components/StatusBadge/StatusBadge';
-import { ConfirmDialog } from '../../../components/ConfirmDialog/ConfirmDialog';
 import { Button } from '../../../components/Button/Button';
 import { Spinner } from '../../../components/Spinner/Spinner';
 import { ErrorMessage } from '../../../components/ErrorMessage/ErrorMessage';
 import { EmptyState } from '../../../components/EmptyState/EmptyState';
-import './AnimalManagement.css';
+import './AnimalListings.css';
 
-export function AnimalManagement() {
+export function ShelterAnimalListings() {
   const { user } = useAuth();
   const shelterSlug = user?.assigned_shelter?.slug || '';
-  const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [speciesFilter, setSpeciesFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [archiveTarget, setArchiveTarget] = useState<any | null>(null);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ['shelter-animals-mgmt', shelterSlug],
+    queryKey: ['shelter-animals-readonly', shelterSlug],
     queryFn: () => shelterAdminService.listMyAnimals(shelterSlug),
     enabled: !!shelterSlug,
-  });
-
-  const archiveMutation = useMutation({
-    mutationFn: (petId: string) => shelterAdminService.archiveAnimal(petId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['shelter-animals-mgmt', shelterSlug] });
-      queryClient.invalidateQueries({ queryKey: ['my-shelter-stats'] });
-      setArchiveTarget(null);
-      setFeedback({ type: 'success', text: 'Animal listing archived (adoption history preserved).' });
-    },
-    onError: (err) => {
-      setArchiveTarget(null);
-      setFeedback({ type: 'error', text: getApiErrorMessage(err) });
-    },
   });
 
   if (!shelterSlug) {
@@ -63,23 +47,21 @@ export function AnimalManagement() {
 
   return (
     <div className="dash-section">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-black">Animal Listings</h2>
-          <p className="text-xs text-[var(--text-muted)]">Add, edit, update availability, and archive animals in your shelter.</p>
-        </div>
-        <Link to="/shelter/animals/add">
-          <Button size="sm" variant="primary">
-            <PlusCircle className="h-4 w-4 mr-1.5" /> Add Animal
-          </Button>
-        </Link>
+      <div className="dash-alert-banner dash-alert-banner--info">
+        <Info className="h-4 w-4 shrink-0 mt-0.5" />
+        <span>
+          Animal listings are managed by the SurFur Platform Administrator. If you need to add an animal or request changes to an existing listing, please contact the SurFur Administrator.
+        </span>
       </div>
 
-      {feedback && (
-        <div className={`dash-alert-banner ${feedback.type === 'success' ? 'dash-alert-banner--success' : 'dash-alert-banner--danger'}`}>
-          <span>{feedback.text}</span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-black">Animal Listings (Read-Only)</h2>
+          <p className="text-xs text-[var(--text-muted)]">
+            View animals currently assigned to {user?.assigned_shelter?.name}.
+          </p>
         </div>
-      )}
+      </div>
 
       <div className="dash-toolbar">
         <div className="relative flex-1 min-w-[200px]">
@@ -115,66 +97,58 @@ export function AnimalManagement() {
       ) : isError ? (
         <ErrorMessage message={getApiErrorMessage(error)} />
       ) : filtered.length === 0 ? (
-        <EmptyState title="No animals found" description="Add a new animal listing or adjust your search filters." />
+        <EmptyState title="No animal listings found" description="Try adjusting your search or filter criteria." />
       ) : (
         <div className="dash-table-wrap">
           <table className="dash-table">
             <thead>
               <tr>
-                <th>Name</th>
+                <th>Animal</th>
                 <th>Species / Breed</th>
                 <th>Age / Sex</th>
-                <th>Status</th>
-                <th>Visibility</th>
-                <th>Actions</th>
+                <th>Adoption Status</th>
+                <th>Details</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((pet: any) => (
-                <tr key={pet.id}>
-                  <td className="font-bold">{pet.name}</td>
-                  <td>
-                    <span className="capitalize">{pet.species}</span>
-                    {pet.breed ? ` · ${pet.breed}` : ''}
-                  </td>
-                  <td className="capitalize">
-                    {pet.age_category} · {pet.sex}
-                  </td>
-                  <td>
-                    <StatusBadge status={pet.adoption_status} />
-                  </td>
-                  <td>
-                    <StatusBadge status={pet.is_published ? 'public' : 'draft'} label={pet.is_published ? 'Published' : 'Draft'} />
-                  </td>
-                  <td>
-                    <div className="flex flex-wrap gap-1.5">
-                      <Link to={`/shelter/animals/${pet.id}/edit`}>
+              {filtered.map((pet: any) => {
+                const imgUrl = getPetPrimaryImageUrl(pet) || DEFAULT_PET_IMAGE;
+                return (
+                  <tr key={pet.id}>
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        <img
+                          src={imgUrl}
+                          alt={pet.name}
+                          className="h-10 w-10 rounded-lg object-cover border border-[var(--border-color)] shrink-0"
+                        />
+                        <span className="font-bold">{pet.name}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span className="capitalize">{pet.species}</span>
+                      {pet.breed ? ` · ${pet.breed}` : ''}
+                    </td>
+                    <td className="capitalize">
+                      {pet.age_category} · {pet.sex}
+                    </td>
+                    <td>
+                      <StatusBadge status={pet.adoption_status} />
+                    </td>
+                    <td>
+                      <Link to={`/shelter/animals/${pet.id}`}>
                         <Button size="sm" variant="outline">
-                          Edit
+                          <Eye className="h-3.5 w-3.5 mr-1" /> View Details
                         </Button>
                       </Link>
-                      <Button size="sm" variant="danger" onClick={() => setArchiveTarget(pet)}>
-                        Archive
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
-
-      <ConfirmDialog
-        open={!!archiveTarget}
-        title="Archive Animal Listing"
-        message={`Archive ${archiveTarget?.name}? It will be hidden from public discovery while preserving all adoption history.`}
-        confirmLabel="Archive"
-        isLoading={archiveMutation.isPending}
-        onCancel={() => setArchiveTarget(null)}
-        onConfirm={() => archiveTarget && archiveMutation.mutate(archiveTarget.id)}
-      />
     </div>
   );
 }
-

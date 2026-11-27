@@ -71,6 +71,27 @@ export const adminService = {
     return res.data;
   },
 
+  createAnimal: async (data: Record<string, any> | FormData) => {
+    const isFormData = data instanceof FormData;
+    const res = await apiClient.post('/admin-panel/animals/', data, {
+      headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
+    });
+    return res.data;
+  },
+
+  updateAnimal: async (id: string, data: Record<string, any> | FormData) => {
+    const isFormData = data instanceof FormData;
+    const res = await apiClient.patch(`/admin-panel/animals/${id}/`, data, {
+      headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
+    });
+    return res.data;
+  },
+
+  archiveAnimal: async (id: string) => {
+    const res = await apiClient.delete(`/admin-panel/animals/${id}/`);
+    return res.data;
+  },
+
   listAdoptions: async (params?: Record<string, any>) => {
     const res = await apiClient.get('/admin-panel/adoptions/', { params });
     return res.data;

@@ -36,14 +36,15 @@ const NAV_SECTIONS = [
     items: [
       { to: '/admin/shelters', label: 'Shelter Management', icon: Building2 },
       { to: '/admin/shelters/register', label: 'Register Shelter', icon: PlusSquare },
+      { to: '/admin/animals', label: 'Animal Management', icon: PawPrint },
+      { to: '/admin/animals/add', label: 'Add Animal', icon: PlusSquare },
       { to: '/admin/users', label: 'User Management', icon: Users },
       { to: '/admin/stray-reports', label: 'Stray Reports', icon: AlertTriangle },
     ],
   },
   {
-    title: 'Monitoring',
+    title: 'Monitoring & Reports',
     items: [
-      { to: '/admin/animals', label: 'Animal Monitoring', icon: PawPrint },
       { to: '/admin/adoptions', label: 'Adoption Monitoring', icon: FileCheck2 },
       { to: '/admin/reports', label: 'Reports & Analytics', icon: BarChart3 },
       { to: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText },
@@ -64,7 +65,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/shelters/register': 'Register New Shelter',
   '/admin/users': 'User Management',
   '/admin/stray-reports': 'Stray Report Management',
-  '/admin/animals': 'Animal Monitoring (Read-Only)',
+  '/admin/animals': 'Animal Management',
+  '/admin/animals/add': 'Add Animal',
   '/admin/adoptions': 'Adoption Monitoring (Read-Only)',
   '/admin/reports': 'Reports & Analytics',
   '/admin/audit-logs': 'Administrative Audit Logs',

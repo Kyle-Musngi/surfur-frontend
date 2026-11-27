@@ -1,67 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { AlertTriangle, Globe, Info, Mail, MapPin, Phone } from 'lucide-react';
 import { shelterAdminService } from '../../../services/shelterAdminService';
 import { getApiErrorMessage } from '../../../api/client';
+import { resolveMediaUrl } from '../../../utils/media';
 import { StatusBadge } from '../../../components/StatusBadge/StatusBadge';
-import { Button } from '../../../components/Button/Button';
 import { Spinner } from '../../../components/Spinner/Spinner';
 import { ErrorMessage } from '../../../components/ErrorMessage/ErrorMessage';
 import './MyShelter.css';
 
 export function MyShelter() {
-  const queryClient = useQueryClient();
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['my-shelter'],
     queryFn: () => shelterAdminService.getMyShelter(),
-  });
-
-  const [form, setForm] = useState({
-    description: '',
-    mission: '',
-    phone_number: '',
-    email: '',
-    website: '',
-    facebook_url: '',
-    instagram_url: '',
-    profile_image: '',
-    cover_image: '',
-    adoption_requirements: '',
-    animal_types: 'both',
-  });
-  const [savedMsg, setSavedMsg] = useState<string | null>(null);
-  const [saveErr, setSaveErr] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (data?.shelter) {
-      const s = data.shelter;
-      setForm({
-        description: s.description || '',
-        mission: s.mission || '',
-        phone_number: s.phone_number || '',
-        email: s.email || '',
-        website: s.website || '',
-        facebook_url: s.facebook_url || '',
-        instagram_url: s.instagram_url || '',
-        profile_image: s.profile_image || '',
-        cover_image: s.cover_image || '',
-        adoption_requirements: s.adoption_requirements || '',
-        animal_types: s.animal_types || 'both',
-      });
-    }
-  }, [data]);
-
-  const mutation = useMutation({
-    mutationFn: (payload: Record<string, any>) => shelterAdminService.updateMyShelter(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['my-shelter'] });
-      setSaveErr(null);
-      setSavedMsg('Shelter profile updated successfully.');
-    },
-    onError: (err) => {
-      setSavedMsg(null);
-      setSaveErr(getApiErrorMessage(err));
-    },
   });
 
   if (isLoading) {
@@ -86,100 +36,118 @@ export function MyShelter() {
   }
 
   const shelter = data.shelter;
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    mutation.mutate(form);
-  };
+  const adminEmail = data.platform_admin_contact?.email;
+  const coverUrl = resolveMediaUrl(shelter.cover_image);
+  const logoUrl = resolveMediaUrl(shelter.profile_image);
 
   return (
-    <form onSubmit={handleSubmit} className="dash-section">
-      {savedMsg && <div className="dash-alert-banner dash-alert-banner--success">{savedMsg}</div>}
-      {saveErr && <ErrorMessage message={saveErr} />}
-
-      <div className="dash-panel space-y-3">
-        <h2 className="dash-panel__title">Platform-Controlled Registration & Status (Read-Only)</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div>
-            <span className="text-[var(--text-muted)] block">Shelter Name</span>
-            <span className="font-bold">{shelter.name}</span>
-          </div>
-          <div>
-            <span className="text-[var(--text-muted)] block">Verification Status</span>
-            <StatusBadge status={data.verification_status} />
-          </div>
-          <div>
-            <span className="text-[var(--text-muted)] block">Publication Status</span>
-            <StatusBadge status={data.is_public ? 'public' : 'draft'} label={data.is_public ? 'Published' : 'Unpublished'} />
-          </div>
-          <div>
-            <span className="text-[var(--text-muted)] block">Account Status</span>
-            <StatusBadge status={data.is_active ? 'active' : 'inactive'} />
-          </div>
+    <div className="dash-section">
+      <div className="dash-alert-banner dash-alert-banner--info flex items-start justify-between gap-3 flex-wrap">
+        <div className="flex items-start gap-2.5 flex-1 min-w-[240px]">
+          <Info className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>
+            Shelter information is managed by the SurFur Platform Administrator. To request updates to your shelter&apos;s information, please contact the SurFur Administrator.
+          </span>
         </div>
-        <p className="text-[11px] text-[var(--text-muted)]">
-          Location: {shelter.address} ({shelter.city_detail?.name || 'Cebu'}). Verification, publication, and registration details are managed by the SurFur Platform Administrator.
-        </p>
+        {adminEmail && (
+          <a
+            href={`mailto:${adminEmail}?subject=${encodeURIComponent(`Shelter Update Request: ${shelter.name}`)}`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#D4FFC6] text-[#1F5B25] border border-[#9BE087] hover:bg-[#C2F8B1] shrink-0"
+          >
+            <Mail className="h-3.5 w-3.5" /> Contact Administrator
+          </a>
+        )}
       </div>
 
       <div className="dash-panel space-y-4">
-        <h2 className="dash-panel__title">Editable Shelter Profile & Contact Information</h2>
-        <div className="dash-form-grid">
-          <div>
-            <label className="dash-field-label">Phone Number</label>
-            <input type="text" value={form.phone_number} onChange={(e) => setForm({ ...form, phone_number: e.target.value })} className="dash-input w-full" />
+        {coverUrl && (
+          <img
+            src={coverUrl}
+            alt={`${shelter.name} cover`}
+            className="w-full h-40 object-cover rounded-xl border border-[var(--border-color)]"
+          />
+        )}
+        <div className="flex flex-wrap items-center gap-4">
+          {logoUrl && (
+            <img
+              src={logoUrl}
+              alt={shelter.name}
+              className="h-16 w-16 rounded-2xl object-cover border border-[var(--border-color)]"
+            />
+          )}
+          <div className="space-y-1">
+            <h2 className="text-xl font-black">{shelter.name}</h2>
+            <div className="flex flex-wrap gap-2">
+              <StatusBadge status={data.verification_status} />
+              <StatusBadge status={data.is_public ? 'public' : 'draft'} label={data.is_public ? 'Published' : 'Unpublished'} />
+              <StatusBadge status={data.is_active ? 'active' : 'inactive'} />
+            </div>
           </div>
-          <div>
-            <label className="dash-field-label">Email Address</label>
-            <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="dash-input w-full" />
-          </div>
-          <div>
-            <label className="dash-field-label">Website</label>
-            <input type="url" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} className="dash-input w-full" />
-          </div>
-          <div>
-            <label className="dash-field-label">Facebook Page URL</label>
-            <input type="url" value={form.facebook_url} onChange={(e) => setForm({ ...form, facebook_url: e.target.value })} className="dash-input w-full" />
-          </div>
-          <div>
-            <label className="dash-field-label">Profile Logo URL</label>
-            <input type="url" value={form.profile_image} onChange={(e) => setForm({ ...form, profile_image: e.target.value })} className="dash-input w-full" />
-          </div>
-          <div>
-            <label className="dash-field-label">Cover Image URL</label>
-            <input type="url" value={form.cover_image} onChange={(e) => setForm({ ...form, cover_image: e.target.value })} className="dash-input w-full" />
-          </div>
-          <div>
-            <label className="dash-field-label">Supported Animal Types</label>
-            <select value={form.animal_types} onChange={(e) => setForm({ ...form, animal_types: e.target.value })} className="dash-select w-full">
-              <option value="both">Dogs and Cats</option>
-              <option value="dogs">Dogs Only</option>
-              <option value="cats">Cats Only</option>
-              <option value="other">Other Animals</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label className="dash-field-label">Shelter Description</label>
-          <textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="dash-textarea w-full" />
-        </div>
-        <div>
-          <label className="dash-field-label">Mission</label>
-          <textarea rows={2} value={form.mission} onChange={(e) => setForm({ ...form, mission: e.target.value })} className="dash-textarea w-full" />
-        </div>
-        <div>
-          <label className="dash-field-label">Adoption Requirements</label>
-          <textarea rows={3} value={form.adoption_requirements} onChange={(e) => setForm({ ...form, adoption_requirements: e.target.value })} className="dash-textarea w-full" />
-        </div>
-
-        <div className="flex justify-end">
-          <Button type="submit" isLoading={mutation.isPending}>
-            Save Shelter Profile
-          </Button>
         </div>
       </div>
-    </form>
+
+      <div className="dash-panel space-y-4">
+        <h3 className="dash-panel__title">Official Shelter Information (Read-Only)</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div>
+            <span className="text-[var(--text-muted)] block">Address & Municipality</span>
+            <span className="font-semibold inline-flex items-center gap-1 mt-0.5">
+              <MapPin className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              {shelter.address} ({shelter.city_detail?.name || 'Cebu'})
+            </span>
+          </div>
+          <div>
+            <span className="text-[var(--text-muted)] block">Contact Number</span>
+            <span className="font-semibold inline-flex items-center gap-1 mt-0.5">
+              <Phone className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              {shelter.phone_number || 'Not provided'}
+            </span>
+          </div>
+          <div>
+            <span className="text-[var(--text-muted)] block">Email Address</span>
+            <span className="font-semibold inline-flex items-center gap-1 mt-0.5">
+              <Mail className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              {shelter.email || 'Not provided'}
+            </span>
+          </div>
+          <div>
+            <span className="text-[var(--text-muted)] block">Website</span>
+            <span className="font-semibold inline-flex items-center gap-1 mt-0.5">
+              <Globe className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              {shelter.website || 'Not provided'}
+            </span>
+          </div>
+          <div>
+            <span className="text-[var(--text-muted)] block">Animal Types</span>
+            <span className="font-semibold capitalize">{shelter.animal_types || 'Both'}</span>
+          </div>
+          <div>
+            <span className="text-[var(--text-muted)] block">Coordinates</span>
+            <span className="font-semibold">
+              {shelter.latitude}, {shelter.longitude}
+            </span>
+          </div>
+        </div>
+
+        <div className="space-y-3 text-xs pt-2 border-t border-[var(--border-color)]">
+          <div>
+            <span className="text-[var(--text-muted)] block">Description</span>
+            <p className="leading-relaxed mt-0.5">{shelter.description || 'No description provided.'}</p>
+          </div>
+          {shelter.mission && (
+            <div>
+              <span className="text-[var(--text-muted)] block">Mission</span>
+              <p className="leading-relaxed mt-0.5">{shelter.mission}</p>
+            </div>
+          )}
+          {shelter.adoption_requirements && (
+            <div>
+              <span className="text-[var(--text-muted)] block">Adoption Requirements</span>
+              <p className="leading-relaxed mt-0.5">{shelter.adoption_requirements}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
-

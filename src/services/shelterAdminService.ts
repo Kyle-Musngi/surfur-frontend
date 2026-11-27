@@ -6,11 +6,6 @@ export const shelterAdminService = {
     return res.data;
   },
 
-  updateMyShelter: async (data: Record<string, any>) => {
-    const res = await apiClient.patch('/shelters/my-shelter/', data);
-    return res.data;
-  },
-
   getMyShelterStats: async () => {
     const res = await apiClient.get('/shelters/my-shelter/stats/');
     return res.data;
@@ -21,29 +16,8 @@ export const shelterAdminService = {
     return res.data;
   },
 
-  createAnimal: async (shelterSlug: string, data: Record<string, any> | FormData) => {
-    const isFormData = data instanceof FormData;
-    const res = await apiClient.post(`/pets/shelter/${shelterSlug}/create/`, data, {
-      headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
-    });
-    return res.data;
-  },
-
-  getAnimal: async (petId: string) => {
-    const res = await apiClient.get(`/pets/${petId}/update/`);
-    return res.data;
-  },
-
-  updateAnimal: async (petId: string, data: Record<string, any> | FormData) => {
-    const isFormData = data instanceof FormData;
-    const res = await apiClient.patch(`/pets/${petId}/update/`, data, {
-      headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
-    });
-    return res.data;
-  },
-
-  archiveAnimal: async (petId: string) => {
-    const res = await apiClient.delete(`/pets/${petId}/update/`);
+  getAnimalDetail: async (petId: string) => {
+    const res = await apiClient.get(`/pets/${petId}/`);
     return res.data;
   },
 
