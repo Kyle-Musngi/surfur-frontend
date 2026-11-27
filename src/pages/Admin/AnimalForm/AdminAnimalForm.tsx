@@ -192,7 +192,7 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="dash-section max-w-3xl">
+    <form onSubmit={handleSubmit} className="dash-section animal-form">
       <div>
         <BackButton label="Back to Animal Management" to="/admin/animals" />
       </div>
@@ -204,7 +204,7 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
           {mode === 'create' ? 'Add New Animal Listing' : 'Edit Animal Listing & Photographs'}
         </h2>
 
-        <div className="space-y-2 p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)]/30">
+        <section className="animal-form-section space-y-2" aria-label="Assigned Shelter">
           <label className="dash-field-label">Assigned Shelter *</label>
           <input
             type="text"
@@ -229,9 +229,11 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
           <p className="text-[11px] text-[var(--text-muted)]">
             Only active, non-suspended shelters are eligible. Animals in unpublished shelters remain unpublished until the shelter is published.
           </p>
-        </div>
+        </section>
 
-        <div className="dash-form-grid">
+        <section className="animal-form-section" aria-labelledby="animal-basic-title">
+        <h3 id="animal-basic-title" className="dash-panel__title">Basic Animal Information</h3>
+        <div className="animal-form-basic">
           <div>
             <label className="dash-field-label">Animal Name *</label>
             <input
@@ -301,6 +303,10 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
           </div>
         </div>
 
+        </section>
+
+        <section className="animal-form-section" aria-labelledby="animal-photos-title">
+        <h3 id="animal-photos-title" className="dash-panel__title">Animal Photographs</h3>
         <AnimalImageUpload
           existingImages={existingImages}
           newFiles={newFiles}
@@ -321,6 +327,11 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
           onError={(msg) => setError(msg)}
         />
 
+        </section>
+
+        <section className="animal-form-section" aria-labelledby="animal-description-title">
+        <h3 id="animal-description-title" className="dash-panel__title">Description and Personality</h3>
+        <div className="animal-form-long-text">
         <div>
           <label className="dash-field-label">Description *</label>
           <textarea
@@ -334,15 +345,19 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
 
         <div>
           <label className="dash-field-label">Personality & Temperament</label>
-          <input type="text" value={form.personality} onChange={(e) => setForm({ ...form, personality: e.target.value })} className="dash-input w-full" />
+          <textarea rows={4} value={form.personality} onChange={(e) => setForm({ ...form, personality: e.target.value })} className="dash-textarea w-full" />
         </div>
+        </div>
+        </section>
 
+        <section className="animal-form-section" aria-labelledby="animal-health-title">
+        <h3 id="animal-health-title" className="dash-panel__title">Health and Medical Information</h3>
         <div>
           <label className="dash-field-label">Health & Special Care Notes</label>
           <textarea rows={2} value={form.health_notes} onChange={(e) => setForm({ ...form, health_notes: e.target.value })} className="dash-textarea w-full" />
         </div>
 
-        <div className="flex flex-wrap gap-4 text-xs">
+        <div className="animal-form-health text-xs">
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={form.is_vaccinated} onChange={(e) => setForm({ ...form, is_vaccinated: e.target.checked })} />
             Vaccinated
@@ -365,7 +380,9 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
           </label>
         </div>
 
-        <div className="flex justify-end gap-2 pt-2">
+        </section>
+
+        <div className="animal-form-actions">
           <Button type="button" variant="outline" onClick={() => navigate('/admin/animals')}>
             Cancel
           </Button>

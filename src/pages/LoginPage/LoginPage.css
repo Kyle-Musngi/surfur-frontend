@@ -2,3 +2,36 @@
   width: 100%;
   min-width: 0;
 }
+
+.login-password-field {
+  position: relative;
+}
+
+.login-password-field .login-password-input {
+  padding-right: 3.25rem;
+  min-height: 44px;
+}
+
+.login-password-toggle {
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 40px;
+  border-radius: 0.75rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.login-password-toggle:hover {
+  background: var(--bg-surface-subtle);
+}
+
+.login-password-toggle:focus-visible {
+  outline: 2px solid #FF81AB;
+  outline-offset: -2px;
+}

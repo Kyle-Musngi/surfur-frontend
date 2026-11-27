@@ -1,5 +1,6 @@
+import { getActiveSidebarRoute } from '../../utils/sidebarRoute';
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   LayoutDashboard,
@@ -86,6 +87,7 @@ export function AdminLayout() {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
+  const activeRoute = getActiveSidebarRoute(location.pathname, NAV_SECTIONS.flatMap(section => section.items.map(item => item.to)));
 
   const { data: unreadData } = useQuery({
     queryKey: ['messaging-unread-count'],
@@ -162,14 +164,14 @@ export function AdminLayout() {
                 {section.items.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <NavLink
+                    <Link
                       key={item.to}
                       to={item.to}
-                      end={item.to === '/admin/dashboard' || item.to === '/admin/shelters'}
                       onClick={() => setMobileOpen(false)}
                       title={collapsed ? item.label : undefined}
-                      className={({ isActive }) =>
-                        `dashboard-sidebar__link ${isActive ? 'dashboard-sidebar__link--active' : ''}`
+                      aria-current={activeRoute === item.to ? 'page' : undefined}
+                      className={
+                        `dashboard-sidebar__link ${activeRoute === item.to ? 'dashboard-sidebar__link--active' : ''}`
                       }
                     >
                       <Icon className="h-4 w-4 shrink-0" />
@@ -179,7 +181,7 @@ export function AdminLayout() {
                           {unreadCount}
                         </span>
                       )}
-                    </NavLink>
+                    </Link>
                   );
                 })}
               </div>

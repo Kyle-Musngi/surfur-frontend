@@ -1,1 +1,79 @@
 @import "../../../styles/dashboardPages.css";
+
+.animal-form {
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: animal-form;
+}
+
+.animal-form-section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.animal-form-section + .animal-form-section {
+  border-top: 1px solid var(--border-color);
+  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.animal-form-basic,
+.animal-form-long-text,
+.animal-form-health {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.animal-form :is(input, select, textarea),
+.animal-form-basic > div,
+.animal-form-long-text > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.animal-form textarea {
+  resize: vertical;
+}
+
+.animal-form .animal-upload-zone {
+  padding: clamp(1.25rem, 4cqi, 2.5rem);
+}
+
+.animal-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border-color);
+  padding-top: 1.25rem;
+}
+
+@container animal-form (min-width: 36rem) {
+  .animal-form-basic,
+  .animal-form-health {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container animal-form (min-width: 45rem) {
+  .animal-form-long-text {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container animal-form (min-width: 60rem) {
+  .animal-form-basic,
+  .animal-form-health {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container animal-form (max-width: 28rem) {
+  .animal-form-actions > button {
+    flex: 1 1 100%;
+  }
+}
