@@ -1,3 +1,4 @@
+import { useConversationMessages, mergeMessages } from '../../../components/Messaging/useConversationMessages';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -29,7 +30,6 @@ export function ContactAdministrator() {
   const initialType = (searchParams.get('type') as MessageRequestType) || null;
   const initialPetId = searchParams.get('pet') || null;
 
-  const [messages, setMessages] = useState<MessagingMessage[]>([]);
   const [composerText, setComposerText] = useState('');
   const [composerFiles, setComposerFiles] = useState<File[]>([]);
   const [requestType, setRequestType] = useState<MessageRequestType>('general');
@@ -40,8 +40,8 @@ export function ContactAdministrator() {
   const [failedPayloads, setFailedPayloads] = useState<Record<string, FormData>>({});
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const { data: convData, isLoading: loadingConv } = useQuery({
-    queryKey: ['shelter-admin-conversation'],
+  const { data: convData, isLoading: loadingConv, error: conversationError } = useQuery({
+    queryKey: ['shelter-admin-conversation', user?.id],
     queryFn: () => messagingApi.getOrCreateConversation(),
     enabled: !!shelterSlug,
   });
@@ -55,68 +55,21 @@ export function ContactAdministrator() {
   const conversationId = convData?.id || null;
   const animals = useMemo(() => extractResults<any>(animalsData).filter((a) => !a.is_archived), [animalsData]);
 
-  // Initial load & mark read
-  useEffect(() => {
-    if (!conversationId) return;
-    let active = true;
-    messagingApi
-      .getMessages(conversationId)
-      .then((res) => {
-        if (!active) return;
-        setMessages(res.results || []);
-        messagingApi.markRead(conversationId).then(() => {
-          queryClient.invalidateQueries({ queryKey: ['messaging-unread-count'] });
-        });
-      })
-      .catch((err) => {
-        if (active) setError(getApiErrorMessage(err));
-      });
-    return () => {
-      active = false;
-    };
-  }, [conversationId, queryClient]);
+  const { messages, setMessages, historyAvailable, loadingHistory, loadHistory, loadingMessages, syncError } = useConversationMessages(conversationId, user?.id);
 
-  // Incremental polling every 6 seconds when tab visible
-  useEffect(() => {
-    if (!conversationId) return;
-    const timer = window.setInterval(() => {
-      if (document.hidden) return;
-      const lastReal = [...messages].reverse().find((m) => !m.local_status);
-      const since = lastReal?.created_at;
-      messagingApi
-        .getMessages(conversationId, since ? { since } : undefined)
-        .then((res) => {
-          const incoming = res.results || [];
-          if (incoming.length > 0) {
-            setMessages((prev) => {
-              const ids = new Set(prev.map((m) => m.id));
-              const merged = [...prev];
-              incoming.forEach((m) => {
-                if (!ids.has(m.id)) merged.push(m);
-              });
-              return merged;
-            });
-            messagingApi.markRead(conversationId).then(() => {
-              queryClient.invalidateQueries({ queryKey: ['messaging-unread-count'] });
-            });
-          }
-        })
-        .catch(() => {});
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [conversationId, messages, queryClient]);
-
+  const latestMessageId = messages[messages.length - 1]?.id;
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length]);
+  }, [latestMessageId]);
 
   const sendPayload = async (formData: FormData, tempId: string) => {
     if (!conversationId) return;
+    if (sending) return;
     setSending(true);
     setError(null);
     try {
       const saved = await messagingApi.sendMessage(conversationId, formData);
-      setMessages((prev) => prev.map((m) => (m.id === tempId ? saved : m)));
+      setMessages((prev) => mergeMessages(prev.filter(m => m.id !== tempId), [saved]));
       setFailedPayloads((prev) => {
         const next = { ...prev };
         delete next[tempId];
@@ -152,6 +105,7 @@ export function ContactAdministrator() {
 
     const optimistic: MessagingMessage = {
       id: clientId,
+      client_id: clientId,
       conversation: conversationId,
       sender: user?.id || '',
       sender_name: user?.full_name || 'You',
@@ -194,7 +148,8 @@ export function ContactAdministrator() {
 
   return (
     <div className="dash-section">
-      {error && <ErrorMessage message={error} />}
+      {(error || syncError) && <ErrorMessage message={error || syncError || ""} />}
+      {conversationError && <ErrorMessage message={getApiErrorMessage(conversationError)} />}
 
       <div className="shelter-chat-shell">
         <ChatHeader
@@ -217,6 +172,8 @@ export function ContactAdministrator() {
         />
 
         <div className="shelter-chat-messages">
+          {loadingMessages && <Spinner size="sm" />}
+          {historyAvailable && <button type="button" className="msg-quick-btn" disabled={loadingHistory} onClick={loadHistory}>{loadingHistory ? "Loading..." : "Load older messages"}</button>}
           {messages.length === 0 ? (
             <div className="m-auto text-center max-w-sm space-y-2 text-[var(--text-muted)]">
               <MessageCircle className="h-10 w-10 mx-auto opacity-40" />

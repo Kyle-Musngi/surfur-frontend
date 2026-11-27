@@ -9,7 +9,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Bell, CheckCheck } from 'lucide-react';
 
 export function NotificationsPage() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   const { data: notifsData, isLoading, refetch } = useQuery({
     queryKey: ['notifications'],
@@ -59,6 +59,11 @@ export function NotificationsPage() {
         <div className="space-y-3">
           {notifications.map((n: any) => {
             const targetLink =
+              n.related_resource_type === 'conversation'
+                ? user?.role === 'platform_admin'
+                  ? `/admin/messages?conv=${encodeURIComponent(n.related_resource_id)}`
+                  : user?.role === 'shelter_admin' ? '/shelter/contact-admin' : null
+                :
               n.related_resource_type === 'stray_report'
                 ? '/my-reports'
                 : n.related_resource_type === 'inquiry'

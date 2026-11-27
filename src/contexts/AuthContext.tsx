@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { User } from '../types';
 import { authApi } from '../api/auth';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface AuthContextType {
   user: User | null;
@@ -20,6 +21,7 @@ export function getRoleHomePath(role?: string): string {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -49,6 +51,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [refreshUser]);
 
   const login = async (email: string, password: string): Promise<User | null> => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     const tokens = await authApi.login(email, password);
     localStorage.setItem('access_token', tokens.access);
     localStorage.setItem('refresh_token', tokens.refresh);
@@ -57,6 +61,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     const refresh = localStorage.getItem('refresh_token');
     if (refresh) {
       try {

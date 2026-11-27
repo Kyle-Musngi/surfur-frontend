@@ -1,3 +1,4 @@
+import { useConversationMessages, mergeMessages } from '../../../components/Messaging/useConversationMessages';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -22,15 +23,23 @@ export function ShelterMessages() {
   const [selectedConvId, setSelectedConvId] = useState<string | null>(searchParams.get('conv'));
   const [search, setSearch] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const [messages, setMessages] = useState<MessagingMessage[]>([]);
   const [composerText, setComposerText] = useState('');
   const [composerFiles, setComposerFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [failedPayloads, setFailedPayloads] = useState<Record<string, FormData>>({});
   const bottomRef = useRef<HTMLDivElement>(null);
+  const currentConversation = useRef(selectedConvId);
+  const selectConversation = (id: string | null) => {
+    currentConversation.current = id;
+    setSelectedConvId(id);
+    setComposerText('');
+    setComposerFiles([]);
+    setError(null);
+    setSending(false);
+  };
 
-  const { data: convsData, isLoading: loadingConvs } = useQuery({
+  const { data: convsData, isLoading: loadingConvs, error: inboxError } = useQuery({
     queryKey: ['admin-conversations', search, unreadOnly],
     queryFn: () => messagingApi.listConversations({ search: search || undefined, unread_only: unreadOnly }),
     refetchInterval: 10000,
@@ -42,10 +51,11 @@ export function ShelterMessages() {
   });
 
   const conversations = useMemo(() => convsData?.results || [], [convsData]);
-  const selectedConv: MessagingConversation | null = useMemo(
-    () => conversations.find((c) => c.id === selectedConvId) || null,
-    [conversations, selectedConvId]
-  );
+  const { data: selectedConv = null, error: detailError } = useQuery<MessagingConversation | null>({
+    queryKey: ['admin-conversation', selectedConvId, user?.id],
+    queryFn: () => messagingApi.getConversation(selectedConvId!),
+    enabled: !!selectedConvId,
+  });
 
   const sheltersWithoutConv = useMemo(() => {
     const existingIds = new Set(conversations.map((c) => c.shelter_id));
@@ -54,71 +64,18 @@ export function ShelterMessages() {
       .map((s: any) => ({ id: s.id, name: s.name }));
   }, [conversations, sheltersData]);
 
-  // Load selected conversation messages & mark read
-  useEffect(() => {
-    if (!selectedConvId) {
-      setMessages([]);
-      return;
-    }
-    let active = true;
-    messagingApi
-      .getMessages(selectedConvId)
-      .then((res) => {
-        if (!active) return;
-        setMessages(res.results || []);
-        messagingApi.markRead(selectedConvId).then(() => {
-          queryClient.invalidateQueries({ queryKey: ['admin-conversations'] });
-          queryClient.invalidateQueries({ queryKey: ['messaging-unread-count'] });
-        });
-      })
-      .catch((err) => {
-        if (active) setError(getApiErrorMessage(err));
-      });
-    return () => {
-      active = false;
-    };
-  }, [selectedConvId, queryClient]);
+  const { messages, setMessages, historyAvailable, loadingHistory, loadHistory, loadingMessages, syncError } = useConversationMessages(selectedConvId, user?.id);
 
-  // Incremental polling every 6 seconds when tab visible
-  useEffect(() => {
-    if (!selectedConvId) return;
-    const timer = window.setInterval(() => {
-      if (document.hidden) return;
-      const lastReal = [...messages].reverse().find((m) => !m.local_status);
-      const since = lastReal?.created_at;
-      messagingApi
-        .getMessages(selectedConvId, since ? { since } : undefined)
-        .then((res) => {
-          const incoming = res.results || [];
-          if (incoming.length > 0) {
-            setMessages((prev) => {
-              const ids = new Set(prev.map((m) => m.id));
-              const merged = [...prev];
-              incoming.forEach((m) => {
-                if (!ids.has(m.id)) merged.push(m);
-              });
-              return merged;
-            });
-            messagingApi.markRead(selectedConvId).then(() => {
-              queryClient.invalidateQueries({ queryKey: ['admin-conversations'] });
-              queryClient.invalidateQueries({ queryKey: ['messaging-unread-count'] });
-            });
-          }
-        })
-        .catch(() => {});
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [selectedConvId, messages, queryClient]);
-
+  const latestMessageId = messages[messages.length - 1]?.id;
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length]);
+  }, [latestMessageId]);
 
   const handleStartWithShelter = async (shelterId: string) => {
     try {
       const conv = await messagingApi.getOrCreateConversation(shelterId);
       await queryClient.invalidateQueries({ queryKey: ['admin-conversations'] });
-      setSelectedConvId(conv.id);
+      selectConversation(conv.id);
     } catch (err) {
       setError(getApiErrorMessage(err));
     }
@@ -126,11 +83,13 @@ export function ShelterMessages() {
 
   const sendPayload = async (formData: FormData, tempId: string) => {
     if (!selectedConvId) return;
+    if (sending) return;
     setSending(true);
     setError(null);
     try {
       const saved = await messagingApi.sendMessage(selectedConvId, formData);
-      setMessages((prev) => prev.map((m) => (m.id === tempId ? saved : m)));
+      if (currentConversation.current !== selectedConvId) return;
+      setMessages((prev) => mergeMessages(prev.filter(m => m.id !== tempId), [saved]));
       setFailedPayloads((prev) => {
         const next = { ...prev };
         delete next[tempId];
@@ -139,13 +98,14 @@ export function ShelterMessages() {
       queryClient.invalidateQueries({ queryKey: ['admin-conversations'] });
       queryClient.invalidateQueries({ queryKey: ['messaging-unread-count'] });
     } catch (err) {
+      if (currentConversation.current !== selectedConvId) return;
       setError(getApiErrorMessage(err));
       setMessages((prev) =>
         prev.map((m) => (m.id === tempId ? { ...m, local_status: 'failed' } : m))
       );
       setFailedPayloads((prev) => ({ ...prev, [tempId]: formData }));
     } finally {
-      setSending(false);
+      if (currentConversation.current === selectedConvId) setSending(false);
     }
   };
 
@@ -163,6 +123,7 @@ export function ShelterMessages() {
 
     const optimistic: MessagingMessage = {
       id: clientId,
+      client_id: clientId,
       conversation: selectedConvId,
       sender: user?.id || '',
       sender_name: user?.full_name || 'SurFur Administrator',
@@ -227,7 +188,8 @@ export function ShelterMessages() {
 
   return (
     <div className="dash-section">
-      {error && <ErrorMessage message={error} />}
+      {(error || syncError) && <ErrorMessage message={error || syncError || ""} />}
+      {(inboxError || detailError) && <ErrorMessage message={getApiErrorMessage(inboxError || detailError)} />}
 
       <div className="admin-inbox-shell">
         <div className={`${selectedConvId ? 'hidden lg:block' : 'block'} h-full min-h-0`}>
@@ -239,7 +201,7 @@ export function ShelterMessages() {
             sheltersWithoutConv={sheltersWithoutConv}
             onSearchChange={setSearch}
             onUnreadOnlyChange={setUnreadOnly}
-            onSelect={(conv) => setSelectedConvId(conv.id)}
+            onSelect={(conv) => selectConversation(conv.id)}
             onStartWithShelter={handleStartWithShelter}
           />
         </div>
@@ -254,10 +216,12 @@ export function ShelterMessages() {
                   'Shelter Administrator'
                 }
                 avatarUrl={selectedConv.shelter_logo}
-                onBackMobile={() => setSelectedConvId(null)}
+                onBackMobile={() => selectConversation(null)}
               />
 
               <div className="admin-inbox-messages">
+          {loadingMessages && <Spinner size="sm" />}
+          {historyAvailable && <button type="button" className="msg-quick-btn" disabled={loadingHistory} onClick={loadHistory}>{loadingHistory ? "Loading..." : "Load older messages"}</button>}
                 {messages.length === 0 ? (
                   <div className="m-auto text-center text-xs text-[var(--text-muted)]">
                     No messages in this conversation yet. Send a message below.

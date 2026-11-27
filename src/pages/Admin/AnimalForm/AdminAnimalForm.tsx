@@ -71,7 +71,7 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
       const rawPrefill = searchParams.get('prefill');
       if (rawPrefill) {
         try {
-          const p = JSON.parse(decodeURIComponent(rawPrefill));
+          const p = JSON.parse(rawPrefill);
           setForm((prev) => ({
             ...prev,
             name: p.name || prev.name,
@@ -83,7 +83,9 @@ export function AdminAnimalForm({ mode }: AdminAnimalFormProps) {
             color: p.color || prev.color,
             description: p.description || prev.description,
             personality: p.personality || prev.personality,
-            health_notes: p.health_notes || prev.health_notes,
+            health_notes: [p.health_notes, p.special_care].filter(Boolean).join('\n') || prev.health_notes,
+            is_vaccinated: p.vaccination_status === 'vaccinated',
+            has_special_needs: !!p.special_care,
           }));
         } catch {
           // ignore malformed prefill

@@ -57,6 +57,10 @@ export interface MessagingConversation {
 }
 
 export const messagingApi = {
+  getConversation: async (id: string) => {
+    const res = await apiClient.get(`/messaging/conversations/${id}/`);
+    return res.data as MessagingConversation;
+  },
   listConversations: async (params?: { search?: string; unread_only?: boolean }) => {
     const res = await apiClient.get('/messaging/conversations/', { params });
     return res.data as { results: MessagingConversation[]; count: number };
@@ -67,9 +71,9 @@ export const messagingApi = {
     return res.data as MessagingConversation;
   },
 
-  getMessages: async (conversationId: string, params?: { since?: string; page?: number }) => {
-    const res = await apiClient.get(`/messaging/conversations/${conversationId}/messages/`, { params });
-    return res.data as { results: MessagingMessage[]; count: number; next?: string | null };
+  getMessages: async (conversationId: string, params?: { since?: string; after_id?: string; before?: string; before_id?: string; page?: number }, signal?: AbortSignal) => {
+    const res = await apiClient.get(`/messaging/conversations/${conversationId}/messages/`, { params, signal, timeout: 70000 });
+    return res.data as { results: MessagingMessage[]; count: number; next?: string | null; recipient_read_at?: string | null; recipient_read_id?: string | null };
   },
 
   sendMessage: async (conversationId: string, formData: FormData) => {
@@ -79,8 +83,8 @@ export const messagingApi = {
     return res.data as MessagingMessage;
   },
 
-  markRead: async (conversationId: string) => {
-    const res = await apiClient.post(`/messaging/conversations/${conversationId}/mark-read/`);
+  markRead: async (conversationId: string, lastReadMessage: string, signal?: AbortSignal) => {
+    const res = await apiClient.post(`/messaging/conversations/${conversationId}/mark-read/`, { last_read_message: lastReadMessage }, { signal });
     return res.data;
   },
 

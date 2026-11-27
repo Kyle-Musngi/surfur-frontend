@@ -45,6 +45,8 @@ export function QuickRequests({
   const [description, setDescription] = useState('');
   const [personality, setPersonality] = useState('');
   const [healthInfo, setHealthInfo] = useState('');
+  const [vaccinationStatus, setVaccinationStatus] = useState('unknown');
+  const [specialCare, setSpecialCare] = useState('');
   const [notes, setNotes] = useState('');
   const [reason, setReason] = useState('Animal is no longer available');
 
@@ -85,6 +87,8 @@ export function QuickRequests({
         `Description: ${description || '(to be filled)'}`,
         `Personality: ${personality || 'N/A'}`,
         `Health Information: ${healthInfo || 'N/A'}`,
+        `Vaccination Status: ${vaccinationStatus}`,
+        `Special Care Requirements: ${specialCare || 'None specified'}`,
         `Additional Notes: ${notes || 'None'}`,
       ].join('\n');
       onApplyTemplate({
@@ -101,6 +105,8 @@ export function QuickRequests({
           description,
           personality,
           health_notes: healthInfo,
+          vaccination_status: vaccinationStatus,
+          special_care: specialCare,
         },
         content,
       });
@@ -251,9 +257,15 @@ export function QuickRequests({
                 type="text"
                 value={healthInfo}
                 onChange={(e) => setHealthInfo(e.target.value)}
-                placeholder="Health / Vaccination / Spay status"
+                placeholder="Health / Spay status"
                 className="dash-input"
               />
+              <select aria-label="Vaccination status" value={vaccinationStatus} onChange={e => setVaccinationStatus(e.target.value)} className="dash-select">
+                <option value="unknown">Vaccination status unknown</option>
+                <option value="vaccinated">Vaccinated</option>
+                <option value="not_vaccinated">Not vaccinated</option>
+              </select>
+              <input aria-label="Special care requirements" value={specialCare} onChange={e => setSpecialCare(e.target.value)} placeholder="Special care requirements" className="dash-input" />
             </div>
           )}
 
@@ -308,7 +320,8 @@ export function QuickRequests({
             <Button type="button" size="sm" variant="outline" onClick={() => setActiveType(null)}>
               Cancel
             </Button>
-            <Button type="button" size="sm" variant="primary" onClick={handlePrepareMessage}>
+            <Button type="button" size="sm" variant="primary" onClick={handlePrepareMessage}
+              disabled={['update_animal', 'update_photo', 'remove_animal'].includes(activeType) && !animals.some(a => a.id === selectedPetId)}>
               Prepare Message
             </Button>
           </div>
