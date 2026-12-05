@@ -59,7 +59,11 @@ export function NotificationsPage() {
         <div className="space-y-3">
           {notifications.map((n: any) => {
             const targetLink =
-              n.related_resource_type === 'conversation'
+              n.related_resource_type === 'user_conversation'
+                ? user?.role === 'shelter_admin'
+                  ? `/shelter/user-messages?conv=${encodeURIComponent(n.related_resource_id)}`
+                  : `/messages?conv=${encodeURIComponent(n.related_resource_id)}`
+                : n.related_resource_type === 'conversation'
                 ? user?.role === 'platform_admin'
                   ? `/admin/messages?conv=${encodeURIComponent(n.related_resource_id)}`
                   : user?.role === 'shelter_admin' ? '/shelter/contact-admin' : null

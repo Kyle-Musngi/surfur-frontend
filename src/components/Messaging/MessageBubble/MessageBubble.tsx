@@ -1,6 +1,8 @@
 import { Check, CheckCheck, Clock, RotateCcw } from 'lucide-react';
 import type { MessagingMessage } from '../../../api/messaging';
 import { AttachmentPreview } from '../AttachmentPreview/AttachmentPreview';
+import { AnimalReferenceCard } from '../AnimalReferenceCard/AnimalReferenceCard';
+import { AdoptionReferenceCard } from '../AdoptionReferenceCard/AdoptionReferenceCard';
 import './MessageBubble.css';
 
 const REQUEST_LABELS: Record<string, string> = {
@@ -14,11 +16,18 @@ const REQUEST_LABELS: Record<string, string> = {
 interface MessageBubbleProps {
   message: MessagingMessage;
   isOwn: boolean;
+  viewerRole?: 'adopter' | 'shelter_admin' | 'platform_admin';
   onRetry?: () => void;
   adminActions?: React.ReactNode;
 }
 
-export function MessageBubble({ message, isOwn, onRetry, adminActions }: MessageBubbleProps) {
+export function MessageBubble({
+  message,
+  isOwn,
+  viewerRole = 'adopter',
+  onRetry,
+  adminActions,
+}: MessageBubbleProps) {
   const timeStr = new Date(message.created_at).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
@@ -31,6 +40,12 @@ export function MessageBubble({ message, isOwn, onRetry, adminActions }: Message
           <div className="msg-request-tag">
             {REQUEST_LABELS[message.request_type] || message.request_type}
           </div>
+        )}
+        {message.related_pet_detail && (
+          <AnimalReferenceCard pet={message.related_pet_detail} viewerRole={viewerRole} />
+        )}
+        {message.related_inquiry_detail && viewerRole !== 'platform_admin' && (
+          <AdoptionReferenceCard inquiry={message.related_inquiry_detail} viewerRole={viewerRole} />
         )}
         {message.content && <div>{message.content}</div>}
         <AttachmentPreview attachments={message.attachments || []} />

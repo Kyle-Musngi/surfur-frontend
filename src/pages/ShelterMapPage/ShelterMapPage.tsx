@@ -540,21 +540,29 @@ export function ShelterMapPage() {
                       </div>
 
                       {/* Actions Footer */}
-                      <div className="pt-2 border-t border-[#F1D5DF] dark:border-[#4D2E4D] flex justify-between items-center gap-2">
+                      <div className="pt-2 border-t border-[#F1D5DF] dark:border-[#4D2E4D] flex flex-wrap justify-between items-center gap-2">
                         <a
                           href={`https://www.google.com/maps/dir/?api=1&destination=${s.latitude},${s.longitude}`}
                           target="_blank"
                           rel="noreferrer"
                           className="text-[#FF81AB] dark:text-[#F48FB1] font-bold text-xs hover:underline inline-flex items-center gap-1"
                         >
-                          <Navigation className="h-3 w-3" /> Get Directions
+                          <Navigation className="h-3 w-3" /> Directions
                         </a>
-                        <a
-                          href={`/shelters/${s.slug}`}
-                          className="bg-[#D4FFC6] hover:bg-[#bdf8ab] text-[#352633] border border-[#bce8ad] dark:bg-[#F4435A] dark:hover:bg-[#C62845] dark:text-white dark:border-transparent px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-colors"
-                        >
-                          View Shelter
-                        </a>
+                        <div className="flex items-center gap-1.5">
+                          <a
+                            href={`/messages?shelter=${encodeURIComponent(s.id)}`}
+                            className="bg-[#E9FFE4] hover:bg-[#D4FFC6] text-[#1F5B25] border border-[#9BE087] px-2.5 py-1.5 rounded-xl font-bold text-xs transition-colors"
+                          >
+                            Message Shelter
+                          </a>
+                          <a
+                            href={`/shelters/${s.slug}`}
+                            className="bg-[#D4FFC6] hover:bg-[#bdf8ab] text-[#352633] border border-[#bce8ad] dark:bg-[#F4435A] dark:hover:bg-[#C62845] dark:text-white dark:border-transparent px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-colors"
+                          >
+                            View Shelter
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </Popup>

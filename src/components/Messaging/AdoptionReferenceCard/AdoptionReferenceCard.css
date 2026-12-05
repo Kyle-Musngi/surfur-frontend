@@ -1,0 +1,73 @@
+.adoption-ref-card {
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.85rem;
+  background: rgba(233, 255, 228, 0.72);
+  border: 1px solid rgba(155, 224, 135, 0.85);
+  margin-bottom: 0.5rem;
+  text-align: left;
+}
+
+.dark .adoption-ref-card {
+  background: rgba(31, 91, 37, 0.35);
+  border-color: rgba(155, 224, 135, 0.4);
+}
+
+.adoption-ref-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.adoption-ref-card__ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1f5b25;
+}
+
+.dark .adoption-ref-card__ref {
+  color: #d4ffc6;
+}
+
+.adoption-ref-card__status {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1f5b25;
+}
+
+.dark .adoption-ref-card__status {
+  background: rgba(0, 0, 0, 0.3);
+  color: #d4ffc6;
+}
+
+.adoption-ref-card__pet {
+  font-size: 0.72rem;
+  color: var(--text-main);
+  margin-top: 0.2rem;
+}
+
+.adoption-ref-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #1f5b25;
+}
+
+.dark .adoption-ref-card__link {
+  color: #d4ffc6;
+}
+
+.adoption-ref-card__link:hover {
+  text-decoration: underline;
+}

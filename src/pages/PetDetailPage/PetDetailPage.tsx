@@ -23,12 +23,13 @@ import {
   X,
   AlertTriangle,
   PawPrint,
+  MessageCircle,
   CheckCircle2,
 } from 'lucide-react';
 
 export function PetDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const [shareSuccess, setShareSuccess] = useState(false);
@@ -355,6 +356,19 @@ export function PetDetailPage() {
                 <Send className="h-4 w-4 mr-2" />
                 {pet.adoption_status === 'available' ? `Apply to Adopt ${pet.name}` : `Currently ${pet.adoption_status}`}
               </Button>
+              {pet.shelter?.id && (
+                <Link
+                  to={
+                    isAuthenticated
+                      ? `/messages?shelter=${encodeURIComponent(pet.shelter.id)}&pet=${encodeURIComponent(pet.id)}`
+                      : `/login?next=${encodeURIComponent(`/messages?shelter=${pet.shelter.id}&pet=${pet.id}`)}`
+                  }
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold bg-[#E9FFE4] hover:bg-[#D4FFC6] text-[#1F5B25] border border-[#9BE087] dark:bg-[#253826] dark:text-[#D4FFC6] dark:border-[#3D6340] transition-colors"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  {isAuthenticated ? 'Message Shelter' : 'Log in to Message Shelter'}
+                </Link>
+              )}
               <p className="text-[11px] text-center text-[#786875] dark:text-[#C9B8C7]">
                 Minimum 18+ legal age strictly required. Submissions undergo shelter screening.
               </p>

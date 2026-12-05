@@ -1,7 +1,9 @@
 import './Navbar.css';
 import { useState, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Menu, X, Heart, Bell, User, ChevronDown, Globe, Sun, Moon } from 'lucide-react';
+import { Menu, X, Heart, Bell, User, ChevronDown, Globe, Sun, Moon, MessageCircle } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { userMessagingApi } from '../../api/messaging';
 import { useAuth } from '../../contexts/AuthContext';
 import { useI18n } from '../../contexts/I18nContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -11,6 +13,14 @@ export function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const { t, lang, setLang } = useI18n();
   const { theme, toggleTheme } = useTheme();
+
+  const { data: userUnreadData } = useQuery({
+    queryKey: ['user-messaging-unread-count'],
+    queryFn: () => userMessagingApi.getUnreadCount(),
+    refetchInterval: () => (document.hidden ? false : 15000),
+    enabled: isAuthenticated && user?.role === 'adopter',
+  });
+  const userUnreadCount = userUnreadData?.unread_count || 0;
 
   // Prevent background scrolling when mobile drawer is open
   useEffect(() => {
@@ -135,6 +145,21 @@ export function Navbar() {
                 >
                   <Heart className="h-4 w-4" />
                 </Link>
+                {user?.role === 'adopter' && (
+                  <Link
+                    to="/messages"
+                    className="relative p-2 rounded-xl text-[#786875] dark:text-[#C9B8C7] hover:text-[#F4435A] dark:hover:text-[#F48FB1] hover:bg-[#FCE4EC] dark:hover:bg-[#382338] transition-colors"
+                    title="Messages"
+                    aria-label="Messages"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    {userUnreadCount > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#F4435A] text-white text-[10px] font-extrabold flex items-center justify-center">
+                        {userUnreadCount}
+                      </span>
+                    )}
+                  </Link>
+                )}
                 <Link
                   to="/notifications"
                   className="p-2 rounded-xl text-[#786875] dark:text-[#C9B8C7] hover:text-[#F4435A] dark:hover:text-[#F48FB1] hover:bg-[#FCE4EC] dark:hover:bg-[#382338] transition-colors"
@@ -328,6 +353,20 @@ export function Navbar() {
                 >
                   {t.nav.favorites}
                 </Link>
+                {user?.role === 'adopter' && (
+                  <Link
+                    to="/messages"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 text-sm font-semibold text-[#352633] dark:text-[#FCE4EC] hover:bg-[#FFEBF1] dark:hover:bg-[#382338] rounded-xl"
+                  >
+                    <span>Messages</span>
+                    {userUnreadCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#F4435A] text-white">
+                        {userUnreadCount}
+                      </span>
+                    )}
+                  </Link>
+                )}
                 <Link
                   to="/inquiries"
                   onClick={() => setIsOpen(false)}

@@ -33,6 +33,7 @@ import { MyStrayReportsPage } from './pages/Adopter/MyStrayReports/MyStrayReport
 import { ProfilePage } from './pages/ProfilePage/ProfilePage';
 import { NotificationsPage } from './pages/NotificationsPage/NotificationsPage';
 import { NotFoundPage } from './pages/NotFoundPage/NotFoundPage';
+import { MessagesPage } from './pages/MessagesPage/MessagesPage';
 
 // Platform Admin Pages
 import { AdminDashboard } from './pages/Admin/Dashboard/Dashboard';
@@ -60,6 +61,7 @@ import { AdoptionManagement } from './pages/ShelterAdmin/AdoptionManagement/Adop
 import { AdoptionHistory } from './pages/ShelterAdmin/AdoptionHistory/AdoptionHistory';
 import { AssignedReports } from './pages/ShelterAdmin/AssignedReports/AssignedReports';
 import { ContactAdministrator } from './pages/ShelterAdmin/ContactAdministrator/ContactAdministrator';
+import { UserMessages } from './pages/ShelterAdmin/UserMessages/UserMessages';
 import { ShelterStatistics } from './pages/ShelterAdmin/Statistics/Statistics';
 
 const queryClient = new QueryClient({
@@ -144,6 +146,14 @@ export default function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route
+                      path="/messages"
+                      element={
+                        <ProtectedRoute allowedRoles={['adopter']}>
+                          <MessagesPage />
+                        </ProtectedRoute>
+                      }
+                    />
                     <Route path="*" element={<NotFoundPage />} />
                   </Route>
 
@@ -194,6 +204,7 @@ export default function App() {
                     <Route path="adoptions" element={<AdoptionManagement />} />
                     <Route path="history" element={<AdoptionHistory />} />
                     <Route path="stray-reports" element={<AssignedReports />} />
+                    <Route path="user-messages" element={<UserMessages />} />
                     <Route path="contact-admin" element={<ContactAdministrator />} />
                     <Route path="statistics" element={<ShelterStatistics />} />
                     <Route path="account" element={<DashboardAccountSettings />} />

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { messagingApi, type MessagingMessage } from '../../api/messaging';
+import { messagingApi, userMessagingApi, type MessagingMessage } from '../../api/messaging';
 import { getApiErrorMessage } from '../../api/client';
 
 // Preserve the server's microseconds, including when messages share a millisecond.
@@ -16,7 +16,12 @@ export function mergeMessages(current: MessagingMessage[], incoming: MessagingMe
   return [...merged.values()].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
 }
 
-export function useConversationMessages(conversationId: string | null, userId?: string) {
+export function useConversationMessages(
+  conversationId: string | null,
+  userId?: string,
+  channel: 'admin' | 'user' = 'admin'
+) {
+  const api = channel === 'user' ? userMessagingApi : messagingApi;
   const [messages, setMessages] = useState<MessagingMessage[]>([]);
   const [historyAvailable, setHistoryAvailable] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
@@ -44,7 +49,7 @@ export function useConversationMessages(conversationId: string | null, userId?: 
       if (!document.hidden) {
         try {
           if (!since) setLoadingMessages(true);
-          const response = await messagingApi.getMessages(conversationId, since ? { since, after_id: latestId } : undefined, controller.signal);
+          const response = await api.getMessages(conversationId, since ? { since, after_id: latestId } : undefined, controller.signal);
           if (!active) return;
           if (!since) setHistoryAvailable(!!response.next);
           const incoming = response.results || [];
@@ -59,11 +64,17 @@ export function useConversationMessages(conversationId: string | null, userId?: 
             latestId = incoming[incoming.length - 1].id;
           }
           if (!document.hidden && latestId && latestId !== markedId) {
-            await messagingApi.markRead(conversationId, latestId, controller.signal);
+            await api.markRead(conversationId, latestId, controller.signal);
             markedId = latestId;
             if (!active) return;
-            queryClient.invalidateQueries({ queryKey: ['messaging-unread-count'] });
-            queryClient.invalidateQueries({ queryKey: ['admin-conversations'] });
+            if (channel === 'user') {
+              queryClient.invalidateQueries({ queryKey: ['user-messaging-unread-count'] });
+              queryClient.invalidateQueries({ queryKey: ['user-conversations'] });
+              queryClient.invalidateQueries({ queryKey: ['shelter-user-conversations'] });
+            } else {
+              queryClient.invalidateQueries({ queryKey: ['messaging-unread-count'] });
+              queryClient.invalidateQueries({ queryKey: ['admin-conversations'] });
+            }
             queryClient.invalidateQueries({ queryKey: ['notifications'] });
           }
           setSyncError(null);
@@ -77,14 +88,14 @@ export function useConversationMessages(conversationId: string | null, userId?: 
     };
     void poll();
     return () => { active = false; clearTimeout(timer); controller.abort(); };
-  }, [conversationId, userId, queryClient]);
+  }, [conversationId, userId, channel, api, queryClient]);
 
   const loadHistory = useCallback(async () => {
     const oldest = messages.find(m => !m.local_status);
     if (!conversationId || !oldest || loadingHistory) return;
     setLoadingHistory(true);
     try {
-      const response = await messagingApi.getMessages(conversationId, { before: oldest.created_at, before_id: oldest.id });
+      const response = await api.getMessages(conversationId, { before: oldest.created_at, before_id: oldest.id });
       if (current.current !== conversationId) return;
       setMessages(previous => mergeMessages(previous, response.results));
       setHistoryAvailable(!!response.next);

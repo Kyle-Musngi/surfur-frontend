@@ -1,7 +1,7 @@
 import { SafeImage } from '../SafeImage/SafeImage';
 import './ShelterCard.css';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, CheckCircle, Mail, Building2 } from 'lucide-react';
+import { MapPin, Phone, CheckCircle, Mail, Building2, MessageCircle } from 'lucide-react';
 import type { Shelter } from '../../types';
 import { Badge } from '../Badge/Badge';
 import { DEFAULT_SHELTER_IMAGE } from '../../utils/constants';
@@ -120,11 +120,21 @@ export function ShelterCard({ shelter }: ShelterCardProps) {
           </span>
         </div>
 
-        <Link to={`/shelters/${shelter.slug}`} state={{ fromDirectory: true }} className="block">
-          <button className="w-full py-2.5 px-4 bg-[#D4FFC6] hover:bg-[#bdf8ab] text-[#352633] border border-[#bce8ad] dark:bg-[#F4435A] dark:hover:bg-[#C62845] dark:active:bg-[#a81f37] dark:text-white dark:border-transparent rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-[#FF81AB]">
-            View Shelter
-          </button>
-        </Link>
+        <div className="flex gap-2">
+          <Link to={`/shelters/${shelter.slug}`} state={{ fromDirectory: true }} className="flex-1">
+            <button className="w-full py-2.5 px-3 bg-[#D4FFC6] hover:bg-[#bdf8ab] text-[#352633] border border-[#bce8ad] dark:bg-[#F4435A] dark:hover:bg-[#C62845] dark:active:bg-[#a81f37] dark:text-white dark:border-transparent rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-[#FF81AB]">
+              View Shelter
+            </button>
+          </Link>
+          <Link
+            to={`/messages?shelter=${encodeURIComponent(shelter.id)}`}
+            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#E9FFE4] hover:bg-[#D4FFC6] text-[#1F5B25] border border-[#9BE087] dark:bg-[#253826] dark:text-[#D4FFC6] dark:border-[#3D6340] rounded-xl text-xs font-bold transition-colors"
+            title="Message Shelter"
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            <span>Message</span>
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { Button } from '../../components/Button/Button';
 import { useAuth } from '../../contexts/AuthContext';
 import { Link } from 'react-router-dom';
 import { INQUIRY_STATUS_LABELS, INQUIRY_STATUS_COLORS } from '../../utils/constants';
-import { FileText, Clock, Building2 } from 'lucide-react';
+import { FileText, Clock, Building2, MessageCircle } from 'lucide-react';
 
 export function MyInquiriesPage() {
   const { isAuthenticated } = useAuth();
@@ -72,10 +72,18 @@ export function MyInquiriesPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className={`px-3 py-1 rounded-full text-xs font-bold ${INQUIRY_STATUS_COLORS[inq.status] || 'bg-[#FCE4EC] text-[#F4435A]'}`}>
                     {INQUIRY_STATUS_LABELS[inq.status] || inq.status}
                   </span>
+                  {inq.shelter && (
+                    <Link
+                      to={`/messages?shelter=${encodeURIComponent(inq.shelter)}${inq.pet ? `&pet=${encodeURIComponent(inq.pet)}` : ''}&inquiry=${encodeURIComponent(inq.id)}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#E9FFE4] hover:bg-[#D4FFC6] text-[#1F5B25] border border-[#9BE087] dark:bg-[#253826] dark:text-[#D4FFC6] dark:border-[#3D6340]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" /> Message Shelter
+                    </Link>
+                  )}
                 </div>
               </div>
 

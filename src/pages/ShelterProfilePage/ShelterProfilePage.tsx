@@ -1,6 +1,7 @@
 import { SafeImage } from '../../components/SafeImage/SafeImage';
 import './ShelterProfilePage.css';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { sheltersApi } from '../../api/shelters';
 import { petsApi } from '../../api/pets';
@@ -9,9 +10,10 @@ import { Badge } from '../../components/Badge/Badge';
 import { Spinner } from '../../components/Spinner/Spinner';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { DEFAULT_SHELTER_IMAGE } from '../../utils/constants';
-import { MapPin, Phone, Mail, Globe, Clock, CheckCircle, ArrowLeft } from 'lucide-react';
+import { MapPin, Phone, Mail, Globe, Clock, CheckCircle, ArrowLeft, MessageCircle } from 'lucide-react';
 
 export function ShelterProfilePage() {
+  const { isAuthenticated } = useAuth();
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -189,6 +191,20 @@ export function ShelterProfilePage() {
                 ))}
               </div>
             )}
+
+            <div className="pt-3 border-t border-[#F1D5DF] dark:border-[#4D2E4D] space-y-2.5">
+              <Link
+                to={
+                  isAuthenticated
+                    ? `/messages?shelter=${encodeURIComponent(shelter.id)}`
+                    : `/login?next=${encodeURIComponent(`/messages?shelter=${shelter.id}`)}`
+                }
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold bg-[#E9FFE4] hover:bg-[#D4FFC6] text-[#1F5B25] border border-[#9BE087] dark:bg-[#253826] dark:text-[#D4FFC6] dark:border-[#3D6340] transition-colors"
+              >
+                <MessageCircle className="h-4 w-4" />
+                {isAuthenticated ? 'Message Shelter' : 'Log in to Message Shelter'}
+              </Link>
+            </div>
 
             <div className="pt-3 border-t border-[#F1D5DF] dark:border-[#4D2E4D] flex gap-2">
               {shelter.website && (
