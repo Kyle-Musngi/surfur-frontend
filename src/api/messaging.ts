@@ -62,8 +62,6 @@ export interface MessagingMessage {
 }
 
 export interface UserMessagingConversation {
-  blocked?: boolean;
-  blocked_by_me?: boolean;
   id: string;
   conversation_type: 'user_shelter';
   shelter_id: string;

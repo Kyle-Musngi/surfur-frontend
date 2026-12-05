@@ -39,8 +39,6 @@ const NAV_SECTIONS = [
       { to: '/shelter/animals', label: 'Animals Listings', icon: PawPrint },
       { to: '/shelter/adoptions', label: 'Adoption Applications', icon: FileCheck2 },
       { to: '/shelter/history', label: 'Adoption History', icon: History },
-      { to: '/shelter/notifications', label: 'Notifications', icon: AlertTriangle },
-      { to: '/shelter/complaints', label: 'My Reports & Notices', icon: AlertTriangle },
       { to: '/shelter/user-messages', label: 'User Messages', icon: MessageSquare, unreadKey: 'user' as const },
       { to: '/shelter/contact-admin', label: 'Contact Administrator', icon: MessageCircle, unreadKey: 'admin' as const },
       { to: '/shelter/stray-reports', label: 'Assigned Stray Reports', icon: AlertTriangle },

@@ -197,7 +197,6 @@ export function Navbar() {
                     >
                       My Stray Reports
                     </Link>
-                  <Link to="/complaints" className="block px-4 py-2 text-sm">My Reports (Shelter Complaints)</Link>
                     {user?.role === 'shelter_admin' && (
                       <Link
                         to="/dashboard"
@@ -382,7 +381,6 @@ export function Navbar() {
                 >
                   My Stray Reports
                 </Link>
-                  <Link to="/complaints" className="block px-4 py-2 text-sm">My Reports (Shelter Complaints)</Link>
                 <Link
                   to="/profile"
                   onClick={() => setIsOpen(false)}

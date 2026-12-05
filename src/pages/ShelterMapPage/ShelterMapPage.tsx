@@ -1,4 +1,3 @@
-import { ReportShelterAction } from '../../components/Complaints/ReportDialog';
 import { SafeImage } from '../../components/SafeImage/SafeImage';
 import './ShelterMapPage.css';
 import React, { useState, useRef, useEffect } from 'react';
@@ -540,7 +539,6 @@ export function ShelterMapPage() {
                         🐾 {s.available_pets_count} adoptable {s.available_pets_count === 1 ? 'companion' : 'companions'} listed
                       </div>
 
-                      <ReportShelterAction shelterId={s.id} shelterName={s.name} source="shelter_profile" />
                       {/* Actions Footer */}
                       <div className="pt-2 border-t border-[#F1D5DF] dark:border-[#4D2E4D] flex flex-wrap justify-between items-center gap-2">
                         <a

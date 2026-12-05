@@ -1,7 +1,7 @@
 import { useConversationDraft } from '../../../components/Messaging/useConversationDraft';
 import { MessageHistory } from '../../../components/Messaging/MessageHistory';
 import { useConversationMessages, mergeMessages } from '../../../components/Messaging/useConversationMessages';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, Edit3, MessageCircle, PlusCircle } from 'lucide-react';
@@ -36,16 +36,6 @@ export function ShelterMessages() {
     setError(null);
     setSending(false);
   };
-
-  const requestedShelter = searchParams.get('shelter');
-  useEffect(() => {
-    if (!requestedShelter) return;
-    let active = true;
-    messagingApi.getOrCreateConversation(requestedShelter).then(conv => {
-      if (active) { currentConversation.current = conv.id; setSelectedConvId(conv.id); queryClient.invalidateQueries({queryKey:['admin-conversations']}); }
-    }).catch(err => {if(active)setError(getApiErrorMessage(err));});
-    return () => {active=false;};
-  }, [requestedShelter, queryClient]);
 
   const { data: convsData, isLoading: loadingConvs, error: inboxError } = useQuery({
     queryKey: ['admin-conversations', search, unreadOnly],
