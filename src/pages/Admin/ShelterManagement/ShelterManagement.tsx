@@ -41,8 +41,8 @@ export function ShelterManagement() {
   });
 
   const actionMutation = useMutation({
-    mutationFn: ({ shelterId, action }: { shelterId: string; action: string }) =>
-      adminService.shelterAction(shelterId, action),
+    mutationFn: ({ shelterId, action, reason }: { shelterId: string; action: string; reason?: string }) =>
+      adminService.shelterAction(shelterId, action, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-shelters'] });
       queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
@@ -290,7 +290,9 @@ export function ShelterManagement() {
         onCancel={() => setPendingAction(null)}
         onConfirm={() => {
           if (pendingAction) {
-            actionMutation.mutate({ shelterId: pendingAction.shelterId, action: pendingAction.action });
+            const reason = ['suspend', 'reactivate'].includes(pendingAction.action) ? window.prompt('Administrative reason (required):') : '';
+            if (['suspend', 'reactivate'].includes(pendingAction.action) && !reason?.trim()) return;
+            actionMutation.mutate({ shelterId: pendingAction.shelterId, action: pendingAction.action, reason: reason || '' });
           }
         }}
       />

@@ -1,3 +1,5 @@
+import { ReportDialog } from '../../../components/Complaints/ReportDialog';
+import { complaintApi } from '../../../api/complaints';
 import { useConversationDraft } from '../../../components/Messaging/useConversationDraft';
 import { MessageHistory } from '../../../components/Messaging/MessageHistory';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -46,7 +48,7 @@ export function UserMessages() {
   const [error, setError] = useState<string | null>(null);
   const [failedPayloads, setFailedPayloads] = useState<Record<string, FormData>>({});
   const [reportingOpen, setReportingOpen] = useState(false);
-  const [reportReason, setReportReason] = useState('Inappropriate content');
+  const [reportedMessageId, setReportedMessageId] = useState<string | undefined>();
   const [reportFeedback, setReportFeedback] = useState<string | null>(null);
 
   useEffect(() => {
@@ -148,17 +150,7 @@ export function UserMessages() {
     }
   };
 
-  const handleReportSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeConv) return;
-    try {
-      await userMessagingApi.reportConversation(activeConv.id, { reason: reportReason });
-      setReportingOpen(false);
-      setReportFeedback('Conversation reported safely.');
-    } catch (err) {
-      setError(getApiErrorMessage(err, 'Unable to submit report right now.'));
-    }
-  };
+
 
   return (
     <div className="dash-section">
@@ -299,35 +291,15 @@ export function UserMessages() {
                       type="button"
                       onClick={() => setReportingOpen((v) => !v)}
                       className="p-2 rounded-lg border border-[var(--border-color)] text-xs font-semibold text-[var(--text-muted)] hover:text-red-600 cursor-pointer"
-                      title="Report conversation"
+                      title="Report User"
                     >
-                      <Flag className="h-4 w-4" />
+                      <Flag className="h-4 w-4" /><span className="hidden sm:inline text-xs">Report User</span>
                     </button>
                   </div>
                 )}
               </header>
 
-              {reportingOpen && (
-                <form onSubmit={handleReportSubmit} className="p-3 bg-rose-50 dark:bg-[#382338] border-b border-[var(--border-color)] flex flex-wrap items-center gap-2 text-xs">
-                  <label className="font-bold">Report reason:</label>
-                  <select
-                    value={reportReason}
-                    onChange={(e) => setReportReason(e.target.value)}
-                    className="dash-select text-xs"
-                  >
-                    <option value="Inappropriate content">Inappropriate content</option>
-                    <option value="Spam or solicitation">Spam or solicitation</option>
-                    <option value="Harassment">Harassment</option>
-                    <option value="Suspicious activity">Suspicious activity</option>
-                  </select>
-                  <button type="submit" className="px-3 py-1.5 rounded-lg bg-[#F4435A] text-white font-bold cursor-pointer">
-                    Submit Report
-                  </button>
-                  <button type="button" onClick={() => setReportingOpen(false)} className="px-2 py-1.5 text-[var(--text-muted)] cursor-pointer">
-                    Cancel
-                  </button>
-                </form>
-              )}
+              {reportingOpen && activeConv && <ReportDialog context={{shelterId: activeConv.shelter_id, shelterName: activeConv.shelter_name, reportedUserName: activeConv.participant_name, shelterLogo: activeConv.shelter_logo, conversationId: activeConv.id, messages, selectedMessageId: reportedMessageId, source: 'chat'}} onClose={() => {setReportingOpen(false);setReportedMessageId(undefined);}}/>}
 
               <MessageHistory className="messenger-messages" conversationId={selectedConvId} messages={messages}>
                 {historyAvailable && (
@@ -365,6 +337,7 @@ export function UserMessages() {
                         )}
                         <MessageBubble
                           message={msg}
+                          onReport={!msg.local_status ? () => {setReportedMessageId(msg.id);setReportingOpen(true);} : undefined}
                           isOwn={msg.sender_role === 'shelter_admin'}
                           viewerRole="shelter_admin"
                           onRetry={
@@ -385,7 +358,16 @@ export function UserMessages() {
                 onSelectTemplate={(text) => setComposerText(text)}
               />
 
+              {activeConv && <div className="px-3 py-2 text-xs border-t border-[var(--border-color)]">
+                <button type="button" onClick={async () => {
+                  if (!window.confirm(activeConv.blocked_by_me ? 'Remove your block? The other participant may still have an independent block.' : 'Block ordinary messaging? History, adoption records and essential notifications will remain available.')) return;
+                  try { await complaintApi.block(activeConv.id, !activeConv.blocked_by_me); await queryClient.invalidateQueries({queryKey: ['user-conversations']}); await queryClient.invalidateQueries({queryKey: ['shelter-user-conversations']}); }
+                  catch (err) { setError(getApiErrorMessage(err)); }
+                }}>{activeConv.blocked_by_me ? 'Unblock communication' : 'Block communication'}</button>
+                {activeConv.blocked && <p role="status">Ordinary messaging is blocked. Use adoption application updates for ongoing obligations, or your private report page for safety concerns.</p>}
+              </div>}
               <MessageComposer
+                disabled={Boolean(activeConv?.blocked)}
                 text={composerText}
                 onTextChange={setComposerText}
                 files={composerFiles}

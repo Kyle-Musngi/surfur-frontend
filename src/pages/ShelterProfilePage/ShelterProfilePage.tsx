@@ -1,3 +1,4 @@
+import { ReportShelterAction } from '../../components/Complaints/ReportDialog';
 import { SafeImage } from '../../components/SafeImage/SafeImage';
 import './ShelterProfilePage.css';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
@@ -204,6 +205,7 @@ export function ShelterProfilePage() {
                 <MessageCircle className="h-4 w-4" />
                 {isAuthenticated ? 'Message Shelter' : 'Log in to Message Shelter'}
               </Link>
+              <ReportShelterAction shelterId={shelter.id} shelterName={shelter.name} shelterLogo={shelter.profile_image} source="shelter_profile" />
             </div>
 
             <div className="pt-3 border-t border-[#F1D5DF] dark:border-[#4D2E4D] flex gap-2">

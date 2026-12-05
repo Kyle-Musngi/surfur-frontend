@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import {
@@ -64,6 +65,7 @@ export function AuditLogDetails({ log, onClose }: AuditLogDetailsProps) {
             Activity Summary
           </strong>
           <span>{description}</span>
+          {(log.resource_type === 'Complaint' || log.metadata?.report_id) && <Link onClick={onClose} className="block mt-2 underline" to={`/admin/shelter-reports/${log.resource_type === 'Complaint' ? log.resource_id : log.metadata?.report_id}`}>Open complaint investigation</Link>}
         </div>
 
         <div className="audit-modal__grid">

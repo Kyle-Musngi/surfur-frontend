@@ -1,3 +1,4 @@
+import { complaintApi } from '../../api/complaints';
 import { getActiveSidebarRoute } from '../../utils/sidebarRoute';
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -52,6 +53,9 @@ const NAV_SECTIONS = [
       { to: '/admin/adoptions', label: 'Adoption Monitoring', icon: FileCheck2 },
       { to: '/admin/messages', label: 'Shelter Messages', icon: MessageSquare, hasUnread: true },
       { to: '/admin/reports', label: 'Reports & Analytics', icon: BarChart3 },
+      { to: '/admin/notifications', label: 'Notifications', icon: AlertTriangle },
+      { to: '/admin/shelter-reports', label: 'Shelter Reports', icon: AlertTriangle },
+      { to: '/admin/user-reports', label: 'User Reports', icon: Users },
       { to: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText },
     ],
   },
@@ -95,6 +99,7 @@ export function AdminLayout() {
     refetchInterval: () => (document.hidden ? false : 15000),
     enabled: !!user,
   });
+  const {data: complaintCounts} = useQuery({queryKey: ['complaint-stats','shelter'], queryFn: () => complaintApi.stats('shelter'), enabled: !!user, refetchInterval: 15000});
   const unreadCount = unreadData?.unread_count || 0;
 
   const pageTitle = ROUTE_TITLES[location.pathname] || 'Platform Administration';
@@ -175,7 +180,7 @@ export function AdminLayout() {
                       }
                     >
                       <Icon className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span className="truncate flex-1">{item.label}</span>}
+                      {!collapsed && <span className="truncate flex-1">{item.label}{item.to === '/admin/shelter-reports' && !!complaintCounts?.pending && ` (${complaintCounts.pending})`}</span>}
                       {!collapsed && (item as any).hasUnread && unreadCount > 0 && (
                         <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FF81AB] text-white">
                           {unreadCount}

@@ -1,3 +1,4 @@
+import { ComplaintStatistics } from '../../Complaints/Complaints';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
@@ -61,7 +62,7 @@ export function AdminReports() {
   };
 
   return (
-    <div className="dash-section">
+    <div className="dash-section"><section><h2>Private complaint statistics</h2><ComplaintStatistics /></section>
       <div className="dash-toolbar justify-between">
         <div className="flex flex-wrap gap-2.5 items-center">
           <select value={shelterId} onChange={(e) => setShelterId(e.target.value)} className="dash-select">

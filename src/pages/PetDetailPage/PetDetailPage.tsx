@@ -1,3 +1,4 @@
+import { ReportShelterAction } from '../../components/Complaints/ReportDialog';
 import { SafeImage } from '../../components/SafeImage/SafeImage';
 import './PetDetailPage.css';
 import React, { useState, useMemo } from 'react';
@@ -369,6 +370,7 @@ export function PetDetailPage() {
                   {isAuthenticated ? 'Message Shelter' : 'Log in to Message Shelter'}
                 </Link>
               )}
+              {pet.shelter?.id && <ReportShelterAction shelterId={pet.shelter.id} shelterName={pet.shelter.name} petId={pet.id} source="animal" />}
               <p className="text-[11px] text-center text-[#786875] dark:text-[#C9B8C7]">
                 Minimum 18+ legal age strictly required. Submissions undergo shelter screening.
               </p>

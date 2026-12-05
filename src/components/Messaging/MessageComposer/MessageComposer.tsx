@@ -9,6 +9,7 @@ interface MessageComposerProps {
   files: File[];
   onFilesChange: (files: File[]) => void;
   sending: boolean;
+  disabled?: boolean;
   onSend: () => void;
   onError: (msg: string) => void;
 }
@@ -19,6 +20,7 @@ export function MessageComposer({
   files,
   onFilesChange,
   sending,
+  disabled = false,
   onSend,
   onError,
 }: MessageComposerProps) {
@@ -60,7 +62,7 @@ export function MessageComposer({
     onFilesChange(next);
   };
 
-  const canSend = (text.trim().length > 0 || files.length > 0) && !sending;
+  const canSend = (text.trim().length > 0 || files.length > 0) && !sending && !disabled;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -115,6 +117,7 @@ export function MessageComposer({
 
         <button
           type="button"
+          disabled={disabled}
           onClick={() => imageInputRef.current?.click()}
           className="msg-composer__icon-btn"
           title="Attach photograph (supported raster formats, max 5 MB)"
@@ -124,6 +127,7 @@ export function MessageComposer({
         </button>
         <button
           type="button"
+          disabled={disabled}
           onClick={() => docInputRef.current?.click()}
           className="msg-composer__icon-btn"
           title="Attach PDF document (max 10 MB)"
@@ -133,6 +137,7 @@ export function MessageComposer({
         </button>
 
         <textarea
+          disabled={disabled}
           value={text}
           onChange={(e) => onTextChange(e.target.value)}
           onKeyDown={handleKeyDown}

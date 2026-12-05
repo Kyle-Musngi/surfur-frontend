@@ -1,3 +1,4 @@
+import { ComplaintsPage, ComplaintDetailPage } from './pages/Complaints/Complaints';
 import { AdminAnimalDetails } from './pages/Admin/AnimalDetails/AnimalDetails';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -154,6 +155,8 @@ export default function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route path="/complaints" element={<ProtectedRoute allowedRoles={['adopter']}><ComplaintsPage /></ProtectedRoute>} />
+                    <Route path="/complaints/:id" element={<ProtectedRoute allowedRoles={['adopter']}><ComplaintDetailPage /></ProtectedRoute>} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Route>
 
@@ -181,6 +184,11 @@ export default function App() {
                     <Route path="adoptions" element={<AdoptionMonitoring />} />
                     <Route path="messages" element={<ShelterMessages />} />
                     <Route path="reports" element={<AdminReports />} />
+                    <Route path="notifications" element={<NotificationsPage />} />
+                    <Route path="shelter-reports" element={<ComplaintsPage />} />
+                    <Route path="shelter-reports/:id" element={<ComplaintDetailPage />} />
+                    <Route path="user-reports" element={<ComplaintsPage />} />
+                    <Route path="user-reports/:id" element={<ComplaintDetailPage />} />
                     <Route path="audit-logs" element={<AuditLogs />} />
                     <Route path="settings" element={<PlatformSettings />} />
                     <Route path="account" element={<DashboardAccountSettings />} />
@@ -206,6 +214,9 @@ export default function App() {
                     <Route path="stray-reports" element={<AssignedReports />} />
                     <Route path="user-messages" element={<UserMessages />} />
                     <Route path="contact-admin" element={<ContactAdministrator />} />
+                    <Route path="notifications" element={<NotificationsPage />} />
+                    <Route path="complaints" element={<ComplaintsPage />} />
+                    <Route path="complaints/:id" element={<ComplaintDetailPage />} />
                     <Route path="statistics" element={<ShelterStatistics />} />
                     <Route path="account" element={<DashboardAccountSettings />} />
                     <Route path="*" element={<Navigate to="/shelter/dashboard" replace />} />
