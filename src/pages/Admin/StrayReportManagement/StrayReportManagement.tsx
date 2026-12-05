@@ -1,3 +1,4 @@
+import { AdministrativeAlerts } from '../../../components/Complaints/AdministrativeAlerts';
 import { SafeImage } from '../../../components/SafeImage/SafeImage';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -64,6 +65,7 @@ export function StrayReportManagement() {
 
   return (
     <div className="dash-section">
+      <AdministrativeAlerts resource="stray_report" />
       {feedback && (
         <div className={`dash-alert-banner ${feedback.type === 'success' ? 'dash-alert-banner--success' : 'dash-alert-banner--danger'}`}>
           <span>{feedback.text}</span>

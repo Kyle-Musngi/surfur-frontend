@@ -184,7 +184,7 @@ export default function App() {
                     <Route path="adoptions" element={<AdoptionMonitoring />} />
                     <Route path="messages" element={<ShelterMessages />} />
                     <Route path="reports" element={<AdminReports />} />
-                    <Route path="notifications" element={<NotificationsPage />} />
+                    <Route path="notifications" element={<Navigate to="/admin/dashboard" replace />} />
                     <Route path="shelter-reports" element={<ComplaintsPage />} />
                     <Route path="shelter-reports/:id" element={<ComplaintDetailPage />} />
                     <Route path="user-reports" element={<ComplaintsPage />} />

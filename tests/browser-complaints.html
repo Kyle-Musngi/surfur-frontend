@@ -1,12 +1,12 @@
 <!doctype html>
 <html>
   <body>
-    <h1>Fix 25 browser fixtures (mock API)</h1>
+    <h1>Fix 25.1 browser fixtures (mock API)</h1>
     <pre id="results" style="white-space: pre-wrap">Running...</pre>
     <iframe id="frame" style="border: 1px solid #ddd; height: 800px"></iframe>
     <script>
       const cases = [];
-      for (const width of [1280, 768, 390])
+      for (const width of [1920, 1440, 1280, 768, 390])
         for (const role of ["adopter", "shelter_admin", "platform_admin"])
           for (const dark of [false, true]) cases.push({ width, role, dark });
       let index = 0;
@@ -26,7 +26,7 @@
         if (++index < cases.length) next();
         else
           document.getElementById("results").textContent +=
-            "\nALL 18 BROWSER FIXTURE CASES PASSED";
+            "\nALL 30 BROWSER FIXTURE CASES PASSED";
       });
       next();
     </script>

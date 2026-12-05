@@ -1,11 +1,11 @@
 import { ReportDialog } from '../../components/Complaints/ReportDialog';
-import { complaintApi } from '../../api/complaints';
+import { ConversationOptions } from '../../components/Messaging/ConversationOptions';
 import { useConversationDraft } from '../../components/Messaging/useConversationDraft';
 import { MessageHistory } from '../../components/Messaging/MessageHistory';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, ArchiveRestore, ArrowLeft, Flag, MessageCircle, Search, ExternalLink } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, MessageCircle, Search, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   userMessagingApi,
@@ -345,14 +345,7 @@ export function MessagesPage() {
                       >
                         {activeConv.is_archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setReportingOpen((v) => !v)}
-                        className="p-2 rounded-lg border border-[var(--border-color)] text-xs font-semibold text-[var(--text-muted)] hover:text-red-600 cursor-pointer"
-                        title="Report Shelter"
-                      >
-                        <Flag className="h-4 w-4" /><span className="hidden sm:inline text-xs">Report Shelter</span>
-                      </button>
+                      <ConversationOptions key={activeConv.id} id={activeConv.id} blockedByMe={Boolean(activeConv.blocked_by_me)} reportLabel="Report Shelter" onReport={() => setReportingOpen(true)} />
                     </>
                   )}
                 </div>
@@ -416,7 +409,7 @@ export function MessagesPage() {
                         )}
                         <MessageBubble
                           message={msg}
-                          onReport={!msg.local_status ? () => {setReportedMessageId(msg.id);setReportingOpen(true);} : undefined}
+                          onReport={!msg.local_status && msg.sender !== user?.id ? () => {setReportedMessageId(msg.id);setReportingOpen(true);} : undefined}
                           isOwn={msg.sender === user?.id}
                           viewerRole="adopter"
                           onRetry={
@@ -437,14 +430,7 @@ export function MessagesPage() {
                 onSelectTemplate={(text) => setComposerText(text)}
               />
 
-              {activeConv && <div className="px-3 py-2 text-xs border-t border-[var(--border-color)]">
-                <button type="button" onClick={async () => {
-                  if (!window.confirm(activeConv.blocked_by_me ? 'Remove your block? The other participant may still have an independent block.' : 'Block ordinary messaging? History, adoption records and essential notifications will remain available.')) return;
-                  try { await complaintApi.block(activeConv.id, !activeConv.blocked_by_me); await queryClient.invalidateQueries({queryKey: ['user-conversations']}); await queryClient.invalidateQueries({queryKey: ['shelter-user-conversations']}); }
-                  catch (err) { setError(getApiErrorMessage(err)); }
-                }}>{activeConv.blocked_by_me ? 'Unblock communication' : 'Block communication'}</button>
-                {activeConv.blocked && <p role="status">Ordinary messaging is blocked. Use adoption application updates for ongoing obligations, or your private report page for safety concerns.</p>}
-              </div>}
+              {activeConv?.blocked && <p className="conversation-blocked-notice" role="status">Ordinary messaging is blocked. Conversation history remains available. Use adoption application updates for ongoing obligations, or My Reports for investigation responses.</p>}
               <MessageComposer
                 disabled={Boolean(activeConv?.blocked)}
                 text={composerText}

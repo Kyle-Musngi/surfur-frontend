@@ -1,0 +1,12 @@
+.conversation-options { display: inline-flex; }
+.conversation-options__trigger { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--border-color); border-radius: .65rem; color: var(--text-muted); background: var(--bg-surface); cursor: pointer; }
+.conversation-options__menu { position: fixed; inset: auto; margin: 0; padding: .4rem; width: 240px; max-width: calc(100vw - 16px); border: 1px solid var(--border-color); border-radius: .8rem; background: var(--bg-surface); color: var(--text-main); box-shadow: 0 8px 30px #0002; }
+.conversation-options__menu button { display: flex; align-items: center; gap: .65rem; width: 100%; padding: .75rem; text-align: left; font-size: .8rem; border-radius: .5rem; cursor: pointer; }
+.conversation-options__menu button:hover, .conversation-options__trigger:hover { background: var(--bg-surface-subtle); }
+.conversation-options__danger { color: #bb3457; }
+.dark .conversation-options__danger { color: #ff9dbb; }
+.conversation-options :focus-visible { outline: 2px solid #d84b78; outline-offset: 2px; }
+.msg-row > .conversation-options { opacity: 0; }
+.msg-row:hover > .conversation-options, .msg-row:focus-within > .conversation-options { opacity: 1; }
+.conversation-blocked-notice { margin: 0; padding: .7rem 1rem; background: var(--bg-surface-subtle); color: var(--text-main); border-top: 1px solid var(--border-color); font-size: .8rem; }
+@media (hover: none) { .msg-row > .conversation-options { opacity: 1; } }

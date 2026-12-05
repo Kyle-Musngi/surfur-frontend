@@ -93,7 +93,9 @@ it("reuses chat context, selects only chosen evidence, and reports success only 
   expect(data.get("accuracy_confirmed")).toBe("true");
   expect(data.get("client_id")).toBeTruthy();
   await act(async () => resolve({ id: "report", reference: "SR-DEMO" }));
-  expect(host.textContent).toContain("Report saved: SR-DEMO");
+  expect(host.textContent).toContain("Report Submitted Successfully");
+  expect(host.textContent).toContain("SR-DEMO");
+  expect(host.querySelector("a")?.getAttribute("href")).toBe("/complaints/report");
 });
 it("preserves inputs and shows error without false success when backend rejects", async () => {
   vi.mocked(complaintApi.submit).mockRejectedValue({
@@ -141,4 +143,25 @@ it("requires guests to log in and hides shelter reporting from administrative pu
     ),
   );
   expect(host.textContent).toBe("");
+});
+
+it("file-picker cancellation preserves the whole report without dismissal or submission", async () => {
+  const close = vi.fn();
+  await act(async () => root.render(<MemoryRouter><ReportDialog context={context} onClose={close} /></MemoryRouter>));
+  await fill();
+  const date = host.querySelector<HTMLInputElement>('[name=incident_date]')!;
+  date.value = '2026-01-01';
+  const input = host.querySelector<HTMLInputElement>('input[type=file]')!;
+  await act(async () => input.dispatchEvent(new Event('cancel', { bubbles: true })));
+  expect(close).not.toHaveBeenCalled();
+  expect(host.textContent).not.toContain('Discard unsaved report?');
+  expect(host.querySelector('textarea')!.value).toContain('Demonstration');
+  expect(host.querySelector('select')!.value).toBe('Other concerns');
+  expect(date.value).toBe('2026-01-01');
+  expect(host.querySelector<HTMLInputElement>('[name=accuracy_confirmed]')!.checked).toBe(true);
+  expect(host.querySelector<HTMLInputElement>('.complaint-message-selection input')!.checked).toBe(true);
+  expect(complaintApi.submit).not.toHaveBeenCalled();
+  await act(async () => host.querySelector('[aria-label="Close report"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  expect(host.textContent).toContain('Discard unsaved report?');
+  expect(close).not.toHaveBeenCalled();
 });

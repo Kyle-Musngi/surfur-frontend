@@ -1,4 +1,5 @@
-import { Check, CheckCheck, Clock, RotateCcw } from 'lucide-react';
+import { OptionsMenu } from '../ConversationOptions';
+import { Flag, Check, CheckCheck, Clock, RotateCcw } from 'lucide-react';
 import type { MessagingMessage } from '../../../api/messaging';
 import { AttachmentPreview } from '../AttachmentPreview/AttachmentPreview';
 import { AnimalReferenceCard } from '../AnimalReferenceCard/AnimalReferenceCard';
@@ -53,7 +54,7 @@ export function MessageBubble({
         <AttachmentPreview attachments={message.attachments || []} />
         {adminActions && <div className="mt-2 pt-2 border-t border-black/10 dark:border-white/10">{adminActions}</div>}
       </div>
-      {onReport && <button type="button" onClick={onReport} className="text-[10px] text-[var(--text-muted)]" aria-label="Report message">Report message</button>}
+      {onReport && !isOwn && !message.local_status && <OptionsMenu label="Message options"><button type="button" role="menuitem" onClick={onReport}><Flag size={16} />Report Message</button></OptionsMenu>}
       <div className="msg-meta">
         <span>{message.sender_name}</span>
         <span>·</span>

@@ -1,3 +1,4 @@
+import { AdministrativeAlerts } from '../../../components/Complaints/AdministrativeAlerts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -58,6 +59,7 @@ export function AdminDashboard() {
 
   return (
     <div className="dash-section">
+      <AdministrativeAlerts />
       {/* Quick Actions */}
       <div className="admin-quick-actions">
         <Link to="/admin/shelters/register" className="admin-quick-btn">

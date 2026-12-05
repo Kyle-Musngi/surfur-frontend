@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Flag, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Copy, Flag, X } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import {
   complaintApi,
-  complaintCategories,
+  shelterComplaintCategories,
+  userComplaintCategories,
   type Complaint,
 } from "../../api/complaints";
 import { getApiErrorMessage } from "../../api/client";
@@ -45,6 +46,14 @@ export function ReportDialog({
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [saved, setSaved] = useState<Complaint | null>(null);
+  const [dirty, setDirty] = useState(Boolean(context.selectedMessageId));
+  const [discard, setDiscard] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const requestClose = () => {
+    if (busy) return;
+    if (!saved && dirty) setDiscard(true);
+    else onClose();
+  };
   const key = useRef(crypto.randomUUID());
   useEffect(() => {
     const old = document.activeElement as HTMLElement | null;
@@ -62,36 +71,43 @@ export function ReportDialog({
       aria-labelledby="report-title"
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) onClose();
+        // File inputs emit a bubbling cancel event too; only dismiss for the dialog itself.
+        if (e.target === e.currentTarget) requestClose();
       }}
     >
       <div className="complaint-dialog__heading">
         <h2 id="report-title">
-          {user?.role === "shelter_admin" ? "Report User" : "Report Shelter"}
+          {saved ? "Report Submitted Successfully" : context.selectedMessageId ? "Report Message" : user?.role === "shelter_admin" ? "Report User" : "Report Shelter"}
         </h2>
         <button
           type="button"
           disabled={busy}
-          onClick={onClose}
+          onClick={requestClose}
           aria-label="Close report"
         >
           <X size={20} />
         </button>
       </div>
       {saved ? (
-        <div role="status">
-          <h3>Report saved: {saved.reference}</h3>
-          <p>Your complaint will be reviewed privately.</p>
-          <Link to={`${base}/${saved.id}`} onClick={onClose}>
-            View report and progress
-          </Link>
-          <button type="button" onClick={onClose}>
-            Done
-          </button>
+        <div className="complaint-success">
+          <CheckCircle2 size={48} aria-hidden="true" />
+          <p>Your complaint has been submitted and will be reviewed privately by the SurFur administrator.</p>
+          <div className="complaint-reference"><span>Reference Number</span><code>{saved.reference}</code>
+            <button type="button" onClick={async () => {
+              try { await navigator.clipboard.writeText(saved.reference); setCopied(true); }
+              catch { setError("Copy unavailable. Select and copy the full reference above."); }
+            }}><Copy size={16} /> {copied ? "Reference Copied" : "Copy Reference"}</button>
+          </div>
+          <p>You can track the progress of your complaint through My Reports.</p>
+          {error && <p role="alert">{error}</p>}
+          <div className="complaint-actions"><button type="button" onClick={onClose}>Done</button>
+            <Link className="complaint-button complaint-button--primary" to={`${base}/${saved.id}`} onClick={onClose}>View My Report</Link>
+          </div>
         </div>
       ) : (
         <form
           className="complaint-form"
+          onChange={() => setDirty(true)}
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy) return;
@@ -104,6 +120,7 @@ export function ReportDialog({
             data.set("shelter_id", context.shelterId);
             data.set("source", context.source || "chat");
             data.set("message_ids", JSON.stringify(selected));
+            if (context.selectedMessageId) data.set("reported_message_id", context.selectedMessageId);
             if (context.petId) data.set("related_pet", context.petId);
             if (context.inquiryId)
               data.set("related_inquiry", context.inquiryId);
@@ -155,7 +172,7 @@ export function ReportDialog({
               onChange={(e) => setReason(e.target.value)}
             >
               <option value="">Select a reason</option>
-              {complaintCategories.map((c) => (
+              {(user?.role === "shelter_admin" ? userComplaintCategories : shelterComplaintCategories).map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
@@ -223,7 +240,7 @@ export function ReportDialog({
               </div>
             </fieldset>
           )}
-          <EvidenceInput files={files} onChange={setFiles} />
+          <EvidenceInput files={files} onChange={(next) => { setFiles(next); setDirty(true); }} />
           <label className="complaint-check">
             <input
               type="checkbox"
@@ -246,7 +263,7 @@ export function ReportDialog({
             </label>
           )}
           <div className="complaint-actions">
-            <button type="button" disabled={busy} onClick={onClose}>
+            <button type="button" disabled={busy} onClick={requestClose}>
               Cancel
             </button>
             <button type="submit" disabled={busy}>
@@ -255,6 +272,7 @@ export function ReportDialog({
           </div>
         </form>
       )}
+      {discard && <ConfirmComplaintAction title="Discard unsaved report?" text="Your complaint information and selected evidence have not been submitted." busy={false} onConfirm={onClose} onCancel={() => setDiscard(false)} confirmLabel="Discard report" />}
     </dialog>
   );
 }
@@ -280,7 +298,14 @@ export function EvidenceInput({
           type="file"
           accept={`${IMAGE_ACCEPT},.pdf`}
           multiple
+          ref={(input) => {
+            if (!input) return;
+            const stopCancel = (event: Event) => event.stopPropagation();
+            input.addEventListener("cancel", stopCancel);
+            return () => input.removeEventListener("cancel", stopCancel);
+          }}
           onChange={(e) => {
+            if (!e.target.files?.length) return;
             const next = [...files, ...Array.from(e.target.files || [])];
             e.target.value = "";
             if (
@@ -364,12 +389,14 @@ export function ConfirmComplaintAction({
   busy,
   onConfirm,
   onCancel,
+  confirmLabel = "Confirm action",
 }: {
   title: string;
   text: string;
   busy: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  confirmLabel?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -384,10 +411,11 @@ export function ConfirmComplaintAction({
       aria-labelledby="confirm-complaint-title"
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) onCancel();
+        e.stopPropagation();
+        if (e.target === e.currentTarget && !busy) onCancel();
       }}
     >
-      <h2 id="confirm-complaint-title">{title}</h2>
+      <h2 id="confirm-complaint-title" className="complaint-confirm-title"><AlertTriangle size={24} aria-hidden="true" />{title}</h2>
       <p>{text}</p>
       <p>
         This action is recorded. Existing adoption records and evidence are
@@ -398,7 +426,7 @@ export function ConfirmComplaintAction({
           Cancel
         </button>
         <button type="button" disabled={busy} onClick={onConfirm}>
-          {busy ? "Saving..." : "Confirm action"}
+          {busy ? "Saving..." : confirmLabel}
         </button>
       </div>
     </dialog>

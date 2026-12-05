@@ -2,8 +2,8 @@ import apiClient from './client';
 import type { PaginatedResponse, Notification } from '../types';
 
 export const notificationsApi = {
-  list: async (): Promise<PaginatedResponse<Notification>> => {
-    const res = await apiClient.get('/notifications/');
+  list: async (params?: { resource?: string; page?: number }): Promise<PaginatedResponse<Notification>> => {
+    const res = await apiClient.get('/notifications/', { params });
     return res.data;
   },
 

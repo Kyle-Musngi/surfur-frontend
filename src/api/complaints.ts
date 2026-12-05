@@ -19,6 +19,8 @@ export const complaintCategories = [
   "Suspicious adoption requests",
   "Abusive conduct",
 ];
+export const userComplaintCategories = [...complaintCategories.slice(10), "Spam or solicitation", "Suspicious activity", "Other concerns"];
+export const shelterComplaintCategories = complaintCategories.slice(0, 10);
 export const complaintStatuses = [
   "submitted",
   "pending_review",

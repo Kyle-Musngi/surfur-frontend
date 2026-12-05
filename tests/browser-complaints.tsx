@@ -60,7 +60,7 @@ apiClient.defaults.adapter = async (config) => {
     submissions++;
     data = report;
   } else if (url.includes("/complaints/stats"))
-    data = { total: 1, pending: 1, submitted: 1 };
+    data = { total: 1, pending: 1, submitted: 1, pending_review: 0, under_investigation: 0, awaiting_information: 0, resolved: 0, dismissed: 0, withdrawn: 0, high_priority: 0, shelters_with_active_investigations: 0 };
   else if (url.includes("/complaints/demo-report")) data = report;
   else if (url.includes("/complaints/"))
     data = { count: 1, results: [report], next: null, previous: null };
@@ -83,6 +83,7 @@ function FormFixture() {
             messages: [
               {
                 id: "demo-message",
+                created_at: now,
                 sender_name: "Shelter",
                 content: "Demonstration selected message",
               } as any,
@@ -203,7 +204,7 @@ async function run() {
       ).click();
       await tick();
       assert(
-        document.body.textContent!.includes("Report saved: SR-DEMONSTRATION"),
+        document.body.textContent!.includes("Report Submitted Successfully"),
         "confirmed success",
       );
       assert(submissions === 1, "single submission");
@@ -309,4 +310,9 @@ async function run() {
     else localStorage.setItem("surfur_theme", priorTheme);
   }
 }
-void run();
+if (params.get("preview")) mount(params.get("preview")!); else void run();
+
+window.addEventListener("pagehide", () => {
+  if (priorToken === null) localStorage.removeItem("access_token"); else localStorage.setItem("access_token", priorToken);
+  if (priorTheme === null) localStorage.removeItem("surfur_theme"); else localStorage.setItem("surfur_theme", priorTheme);
+});

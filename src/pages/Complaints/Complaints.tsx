@@ -1,6 +1,8 @@
+import { AdministrativeAlerts } from "../../components/Complaints/AdministrativeAlerts";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ClipboardList, Clock, SearchCheck, CheckCircle2, Eye, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import {
   complaintApi,
@@ -24,17 +26,20 @@ export function ComplaintStatistics({ target }: { target?: string }) {
     refetchInterval: 15000,
   });
   if (query.error) return <p role="alert">{getApiErrorMessage(query.error)}</p>;
-  return (
-    <div className="complaint-stats">
-      {Object.entries(query.data || {}).map(([name, count]) => (
-        <div className="complaint-card" key={name}>
-          <span>{label(name)}</span>
-          <strong>{count}</strong>
-        </div>
-      ))}
-    </div>
-  );
+  const stats = query.data;
+  const cards = [
+    { title: "Total Reports", value: stats?.total, icon: ClipboardList, note: "All complaint statuses" },
+    { title: "Pending Reports", value: stats ? stats.submitted + stats.pending_review : undefined, icon: Clock, note: "Submitted + pending review" },
+    { title: "Active Investigations", value: stats ? stats.under_investigation + stats.awaiting_information : undefined, icon: SearchCheck, note: "Investigating + awaiting information" },
+    { title: "Resolved Reports", value: stats?.resolved, icon: CheckCircle2, note: "Completed investigations" },
+  ];
+  return <section aria-label="Report statistics">
+    <div className="complaint-stats">{cards.map(({ title, value, icon: Icon, note }, i) =>
+      <div className={`complaint-stat complaint-stat--${i}`} key={title}><div><span>{title}</span><strong>{value ?? "Loading"}</strong><small>{note}</small></div><Icon size={23} /></div>)}</div>
+    <details className="complaint-secondary-stats"><summary>All status statistics</summary><div>{Object.entries(stats || {}).filter(([key]) => key !== "pending" && key !== "total").map(([key, count]) => <span key={key}>{label(key)} <b>{count}</b></span>)}</div></details>
+  </section>;
 }
+
 export function ComplaintsPage() {
   const { user } = useAuth();
   const admin = user?.role === "platform_admin";
@@ -44,6 +49,8 @@ export function ComplaintsPage() {
     : "shelter";
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [page, setPage] = useState(1);
+  const [moreFilters, setMoreFilters] = useState(false);
+  const client = useQueryClient();
   useEffect(() => {
     setPage(1);
     setFilters({});
@@ -70,23 +77,16 @@ export function ComplaintsPage() {
     : "My Reports & Investigation Notices";
   return (
     <div className="complaint-page">
-      <h1>{title}</h1>
-      <p>
-        Private complaints and investigation updates. Reports are allegations
-        until reviewed.
-      </p>
-      {admin && (
-        <>
-          <nav className="complaint-actions">
-            <Link to="/admin/shelter-reports">Shelter Reports</Link>
-            <Link to="/admin/user-reports">User Reports</Link>
-          </nav>
-          <ComplaintStatistics target={target} />
-        </>
-      )}
+      <header className="complaint-page-header"><div><span className="complaint-eyebrow">{admin ? "TRUST & SAFETY" : "YOUR COMPLAINTS"}</span><h1>{title}</h1>
+        <p>{admin ? `Review, investigate, and manage complaints submitted against ${target === "user" ? "users" : "animal shelters"}.` : "Track your reports, review investigation updates, and respond securely."}</p></div>
+        <button type="button" disabled={query.isFetching} onClick={() => { void query.refetch(); void client.invalidateQueries({ queryKey: ["complaint-stats"] }); }}><RefreshCw size={16} />Refresh</button>
+      </header>
+      {admin && <ComplaintStatistics target={target} />}
+      {admin && <AdministrativeAlerts key={target} resource={target === "user" ? "user_complaint" : "complaint"} />}
+      <section className="complaint-management"><div className="complaint-management-heading"><h2>Complaint Management</h2><div className="complaint-actions"><button type="button" aria-expanded={moreFilters} onClick={() => setMoreFilters(!moreFilters)}><SlidersHorizontal size={16} />More Filters</button><button type="button" onClick={() => { setFilters({}); setPage(1); }}>Clear Filters</button></div></div>
       <div className="complaint-filters">
         <label>
-          Search reference or shelter
+          {target === "user" && admin ? "Search reference, user or shelter" : "Search reference or shelter"}
           <input
             value={filters.search || ""}
             onChange={(e) => update("search", e.target.value)}
@@ -118,7 +118,7 @@ export function ComplaintsPage() {
             ))}
           </select>
         </label>
-        {admin && (
+        {moreFilters && admin && (
           <>
             <label>
               Shelter
@@ -148,6 +148,7 @@ export function ComplaintsPage() {
             </label>
           </>
         )}
+        {moreFilters && <>
         <label>
           From
           <input
@@ -164,6 +165,7 @@ export function ComplaintsPage() {
             onChange={(e) => update("to", e.target.value)}
           />
         </label>
+        </>}
         <label>
           Sort
           <select
@@ -185,29 +187,16 @@ export function ComplaintsPage() {
       )}
       <div className="complaint-list">
         {query.data?.results.map((r) => (
-          <article className="complaint-card" key={r.id}>
-            <div className="complaint-actions">
-              <span className="complaint-badge">{label(r.status)}</span>
-              <span>{label(r.priority)} priority</span>
+          <article className="complaint-row" key={r.id}>
+            <div className="complaint-row-subject"><span className="complaint-reference-short" title={r.reference}>{r.reference.length > 20 ? `${r.reference.slice(0, 14)}...${r.reference.slice(-4)}` : r.reference}</span>
+              <h2>{r.target === "user" ? r.reported_user_name || "User investigation" : r.shelter_name}</h2>
+              {admin && <small>Reporter: {r.reporter_name}</small>}
+              <details><summary>Full reference</summary><code>{r.reference}</code></details>
             </div>
-            <h2>
-              {r.target === "user"
-                ? r.reported_user_name || "User investigation"
-                : r.shelter_name}
-            </h2>
-            <p>{r.reference}</p>
-            <p>
-              {r.reason || "Private investigation notice"}
-              {r.source ? ` | ${label(r.source)}` : ""}
-            </p>
-            {admin && <p>Reporter: {r.reporter_name}</p>}
-            <small>
-              Submitted {new Date(r.created_at).toLocaleString()} | Updated{" "}
-              {new Date(r.updated_at).toLocaleString()}
-            </small>
-            <p>
-              <Link to={`${location.pathname}/${r.id}`}>View Details</Link>
-            </p>
+            <div className="complaint-row-category"><span>{r.reason || "Private investigation notice"}</span><small>{label(r.source || "Private notice")}</small></div>
+            <div className="complaint-row-dates"><span>{new Date(r.created_at).toLocaleDateString()}</span><small>Updated {new Date(r.updated_at).toLocaleDateString()}</small></div>
+            <div className="complaint-row-status"><span className={`complaint-badge complaint-badge--${r.status}`}>{label(r.status)}</span><small className={`complaint-priority complaint-priority--${r.priority}`}>{label(r.priority)} priority</small></div>
+            <Link className="complaint-button" to={`${location.pathname}/${r.id}`}><Eye size={16} />View Details</Link>
           </article>
         ))}
       </div>
@@ -228,6 +217,7 @@ export function ComplaintsPage() {
           Next
         </button>
       </div>
+      </section>
     </div>
   );
 }
@@ -326,7 +316,7 @@ export function ComplaintDetailPage() {
   });
   const r = query.data;
   const submissionKey = useRef(crypto.randomUUID());
-  const [action, setAction] = useState(admin ? "note" : "respond");
+  const [action, setAction] = useState(admin ? "status" : "respond");
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("normal");
   const [text, setText] = useState("");
@@ -334,6 +324,7 @@ export function ComplaintDetailPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState(false);
+  const [success, setSuccess] = useState("");
   const base = admin
     ? r?.target === "user"
       ? "/admin/user-reports"
@@ -355,6 +346,7 @@ export function ComplaintDetailPage() {
     if (busy) return;
     setBusy(true);
     setError("");
+    setSuccess("");
     const data = new FormData();
     data.set("client_id", submissionKey.current);
     data.set("action", action);
@@ -369,6 +361,8 @@ export function ComplaintDetailPage() {
       await client.invalidateQueries({ queryKey: ["complaints"] });
       await client.invalidateQueries({ queryKey: ["complaint-stats"] });
       setText("");
+      setStatus("");
+      setSuccess("Investigation update saved successfully.");
       setFiles([]);
       setConfirmation(false);
       submissionKey.current = crypto.randomUUID();
@@ -393,7 +387,7 @@ export function ComplaintDetailPage() {
       {r && (
         <>
           <header>
-            <h1>{r.reference}</h1>
+            <span className="complaint-eyebrow">PRIVATE INVESTIGATION</span><h1>{r.target === "user" ? "User Report" : "Shelter Report"}</h1><div className="complaint-reference"><code>{r.reference}</code></div>
             <span className="complaint-badge">{label(r.status)}</span>
             <p>
               {r.target === "user"
@@ -416,8 +410,9 @@ export function ComplaintDetailPage() {
               legitimate review.
             </p>
           )}
+          <div className="complaint-detail-grid">
           <section className="complaint-card">
-            <h2>Report information</h2>
+            <h2>Report Overview</h2>
             <p>
               Submitted {new Date(r.created_at).toLocaleString()} | Updated{" "}
               {new Date(r.updated_at).toLocaleString()}
@@ -426,7 +421,7 @@ export function ComplaintDetailPage() {
               {r.reason} {r.source && `| ${label(r.source)}`}
             </p>
             {r.incident_date && <p>Incident: {r.incident_date}</p>}
-            <p>{r.details}</p>
+            <h3>Complaint Description</h3><p>{r.details}</p>
             {r.shared_summary && (
               <>
                 <h3>Authorized investigation summary</h3>
@@ -444,11 +439,13 @@ export function ComplaintDetailPage() {
                 <p>{r.reporter_email}</p>
               </section>
               <section className="complaint-card">
-                <h2>Reported party</h2>
+                <h2>{r.target === "user" ? "Reported User" : "Reported Shelter"}</h2>
+                {r.target === "user" && <p>{r.reported_user_name}</p>}
                 <p>
                   {r.shelter_name} | {r.shelter_status}
                 </p>
                 <p>{r.shelter_administrators?.join(", ")}</p>
+                {r.shelter_id && <Link to={`/admin/shelters/${r.shelter_id}/edit`}>View Shelter Management</Link>}
                 {r.shelter_id && (
                   <Link to={`/admin/messages?shelter=${r.shelter_id}`}>
                     Contact Shelter Administrator
@@ -470,7 +467,7 @@ export function ComplaintDetailPage() {
               </section>
             </>
           )}
-          <section>
+          <section className="complaint-card">
             <h2>Supporting evidence</h2>
             <p>
               Only authorized evidence is shown. Access is audited. Images may
@@ -486,10 +483,10 @@ export function ComplaintDetailPage() {
           <section className="complaint-card">
             <h2>Investigation timeline</h2>
             <ol className="complaint-timeline">
-              <li>
+              {!r.events?.some(e => e.action === "complaint_submitted") && <li>
                 <strong>Submitted</strong>
                 <small>{new Date(r.created_at).toLocaleString()}</small>
-              </li>
+              </li>}
               {r.events?.map((e) => (
                 <li key={e.id}>
                   <strong>
@@ -513,10 +510,12 @@ export function ComplaintDetailPage() {
             }}
           >
             <h2>
-              {admin ? "Investigation action" : "Respond to investigation"}
+              {admin ? "Investigation Status" : "Respond to investigation"}
             </h2>
+            <p>Current status: <span className={`complaint-badge complaint-badge--${r.status}`}>{label(r.status)}</span></p>
+            {success && <p role="status" className="complaint-notice">{success}</p>}
             <label>
-              Action
+              Investigation action
               <select
                 value={action}
                 onChange={(e) => {
@@ -534,6 +533,7 @@ export function ComplaintDetailPage() {
                     <option value="share_summary">
                       Share redacted summary / ask reported party to respond
                     </option>
+                    <optgroup label="Moderation - requires confirmation">
                     <option value="warning">Issue formal warning</option>
                     {r.target === "shelter" ? (
                       <>
@@ -550,6 +550,7 @@ export function ComplaintDetailPage() {
                         </option>
                       </>
                     )}
+                    </optgroup>
                   </>
                 ) : (
                   <>
@@ -571,7 +572,7 @@ export function ComplaintDetailPage() {
                 <select
                   required
                   value={status}
-                  onChange={(e) => setStatus(e.target.value)}
+                  onChange={(e) => { setStatus(e.target.value); setConfirmation(false); setSuccess(""); }}
                 >
                   <option value="">Choose valid transition</option>
                   {r.allowed_transitions.map((s) => (
@@ -627,12 +628,12 @@ export function ComplaintDetailPage() {
               <EvidenceInput files={files} onChange={setFiles} />
             )}
             <button type="submit" disabled={busy}>
-              {busy ? "Saving..." : "Continue"}
+              {busy ? "Saving..." : action === "status" ? "Update Status" : action === "note" ? "Save Private Note" : action === "respond" ? "Submit Response" : "Continue"}
             </button>
             {error && <p role="alert">{error}</p>}
             {confirmation && (
               <ConfirmComplaintAction
-                title={`Confirm ${label(action)}`}
+                title={action === "status" ? `Update status to ${label(status)}?` : `Confirm ${label(action)}`}
                 text={text}
                 busy={busy}
                 onConfirm={() => void save()}
@@ -640,6 +641,7 @@ export function ComplaintDetailPage() {
               />
             )}
           </form>
+          </div>
         </>
       )}
     </div>

@@ -142,3 +142,15 @@ it('renders MessageBubble with animal and adoption references and read receipt',
   expect(host.textContent).toContain('APP-2026-001');
   expect(host.textContent).toContain('Read');
 });
+
+it('offers received-message reporting only, while outgoing and pending messages have no report action', async () => {
+  const message = { id: 'received', content: 'Hello', sender_name: 'Shelter', created_at: '2026-01-01T10:00:00Z', attachments: [] } as any;
+  const onReport = vi.fn();
+  await act(async () => root.render(<MessageBubble message={message} isOwn={true} onReport={onReport} />));
+  expect(host.querySelector('[aria-label="Message options"]')).toBeNull();
+  await act(async () => root.render(<MessageBubble message={message} isOwn={false} onReport={onReport} />));
+  expect(host.querySelector('[aria-label="Message options"]')).not.toBeNull();
+  expect(host.querySelector('[role="menuitem"]')?.textContent).toContain('Report Message');
+  await act(async () => root.render(<MessageBubble message={{...message, local_status: 'sending'}} isOwn={false} onReport={onReport} />));
+  expect(host.querySelector('[aria-label="Message options"]')).toBeNull();
+});
