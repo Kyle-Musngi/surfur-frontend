@@ -44,3 +44,6 @@
 .dark .msg-quick-form {
   background-color: #1D2B1E;
 }
+
+.msg-quick-bar { max-height: 15dvh; overflow-y: auto; }
+.msg-quick-form { max-height: 25dvh; overflow-y: auto; }

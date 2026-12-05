@@ -1,5 +1,6 @@
+import { MessageHistory } from '../../../components/Messaging/MessageHistory';
 import { useConversationMessages, mergeMessages } from '../../../components/Messaging/useConversationMessages';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageCircle } from 'lucide-react';
@@ -38,7 +39,6 @@ export function ContactAdministrator() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [failedPayloads, setFailedPayloads] = useState<Record<string, FormData>>({});
-  const bottomRef = useRef<HTMLDivElement>(null);
 
   const { data: convData, isLoading: loadingConv, error: conversationError } = useQuery({
     queryKey: ['shelter-admin-conversation', user?.id],
@@ -57,10 +57,6 @@ export function ContactAdministrator() {
 
   const { messages, setMessages, historyAvailable, loadingHistory, loadHistory, loadingMessages, syncError } = useConversationMessages(conversationId, user?.id);
 
-  const latestMessageId = messages[messages.length - 1]?.id;
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [latestMessageId]);
 
   const sendPayload = async (formData: FormData, tempId: string) => {
     if (!conversationId) return;
@@ -158,20 +154,8 @@ export function ContactAdministrator() {
           verified
         />
 
-        <QuickRequests
-          shelterName={shelterName}
-          animals={animals}
-          initialType={initialType}
-          initialPetId={initialPetId}
-          onApplyTemplate={(tpl) => {
-            setRequestType(tpl.request_type);
-            setRelatedPetId(tpl.related_pet || null);
-            setRequestMetadata(tpl.request_metadata);
-            setComposerText(tpl.content);
-          }}
-        />
 
-        <div className="shelter-chat-messages">
+        <MessageHistory className="shelter-chat-messages" conversationId={conversationId} messages={messages}>
           {loadingMessages && <Spinner size="sm" />}
           {historyAvailable && <button type="button" className="msg-quick-btn" disabled={loadingHistory} onClick={loadHistory}>{loadingHistory ? "Loading..." : "Load older messages"}</button>}
           {messages.length === 0 ? (
@@ -204,8 +188,20 @@ export function ContactAdministrator() {
               );
             })
           )}
-          <div ref={bottomRef} />
-        </div>
+        </MessageHistory>
+
+        <QuickRequests
+          shelterName={shelterName}
+          animals={animals}
+          initialType={initialType}
+          initialPetId={initialPetId}
+          onApplyTemplate={(tpl) => {
+            setRequestType(tpl.request_type);
+            setRelatedPetId(tpl.related_pet || null);
+            setRequestMetadata(tpl.request_metadata);
+            setComposerText(tpl.content);
+          }}
+        />
 
         <MessageComposer
           text={composerText}

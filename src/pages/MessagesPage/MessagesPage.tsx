@@ -1,3 +1,5 @@
+import { useConversationDraft } from '../../components/Messaging/useConversationDraft';
+import { MessageHistory } from '../../components/Messaging/MessageHistory';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -39,19 +41,19 @@ export function MessagesPage() {
   const initialInquiryId = searchParams.get('inquiry');
 
   const [selectedConvId, setSelectedConvId] = useState<string | null>(initialConvId);
+  const currentConversation = useRef(selectedConvId);
+  currentConversation.current = selectedConvId;
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'all' | 'unread' | 'archived'>('all');
   const [pendingPetId, setPendingPetId] = useState<string | null>(initialPetId);
   const [pendingInquiryId, setPendingInquiryId] = useState<string | null>(initialInquiryId);
-  const [composerText, setComposerText] = useState('');
-  const [composerFiles, setComposerFiles] = useState<File[]>([]);
+  const { composerText, setComposerText, composerFiles, setComposerFiles } = useConversationDraft(selectedConvId);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [failedPayloads, setFailedPayloads] = useState<Record<string, FormData>>({});
   const [reportingOpen, setReportingOpen] = useState(false);
   const [reportReason, setReportReason] = useState('Inappropriate content');
   const [reportFeedback, setReportFeedback] = useState<string | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
 
   // Auto-open or create conversation when arriving from Animal Details, Shelter Profile, or Application
   useEffect(() => {
@@ -98,13 +100,6 @@ export function MessagesPage() {
   const { messages, setMessages, historyAvailable, loadingHistory, loadHistory, loadingMessages, syncError } =
     useConversationMessages(selectedConvId, user?.id, 'user');
 
-  const latestMessageId = messages[messages.length - 1]?.id;
-
-  useEffect(() => {
-    if (latestMessageId) {
-      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [latestMessageId]);
 
   const handleSelectConv = (convId: string) => {
     setSelectedConvId(convId);
@@ -115,7 +110,7 @@ export function MessagesPage() {
   };
 
   const handleSend = async (retryLocalId?: string, retryFd?: FormData) => {
-    if (!selectedConvId) return;
+    if (!selectedConvId || sending) return;
     const isRetry = Boolean(retryLocalId && retryFd);
     if (!isRetry && !composerText.trim() && composerFiles.length === 0) return;
 
@@ -156,12 +151,14 @@ export function MessagesPage() {
     setError(null);
     try {
       const saved = await userMessagingApi.sendMessage(selectedConvId, fd);
+      if (currentConversation.current !== selectedConvId) return;
       setMessages((prev) => mergeMessages(prev.filter((m) => m.id !== clientId), [saved]));
       setPendingPetId(null);
       setPendingInquiryId(null);
       queryClient.invalidateQueries({ queryKey: ['user-conversations'] });
       queryClient.invalidateQueries({ queryKey: ['user-messaging-unread-count'] });
     } catch (err) {
+      if (currentConversation.current !== selectedConvId) return;
       setFailedPayloads((prev) => ({ ...prev, [clientId]: fd }));
       setMessages((prev) => prev.map((m) => (m.id === clientId ? { ...m, local_status: 'failed' } : m)));
       setError(getApiErrorMessage(err, 'Failed to send message.'));
@@ -411,7 +408,7 @@ export function MessagesPage() {
                 </div>
               )}
 
-              <div className="messenger-messages">
+              <MessageHistory className="messenger-messages" conversationId={selectedConvId} messages={messages}>
                 {historyAvailable && (
                   <div className="flex justify-center">
                     <button
@@ -439,7 +436,7 @@ export function MessagesPage() {
                     const showDate =
                       !prev || new Date(prev.created_at).toDateString() !== new Date(msg.created_at).toDateString();
                     return (
-                      <div key={msg.id} className="space-y-2">
+                      <div key={msg.id} className="flex flex-col gap-2">
                         {showDate && (
                           <div className="messenger-date-sep">
                             <span>{formatDayLabel(msg.created_at)}</span>
@@ -459,8 +456,7 @@ export function MessagesPage() {
                     );
                   })
                 )}
-                <div ref={bottomRef} />
-              </div>
+              </MessageHistory>
 
               <QuickTemplates
                 mode="adopter"

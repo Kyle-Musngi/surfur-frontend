@@ -53,12 +53,15 @@ export function useConversationMessages(
           if (!active) return;
           if (!since) setHistoryAvailable(!!response.next);
           const incoming = response.results || [];
-          setMessages(previous => mergeMessages(previous, incoming).map(message =>
+          setMessages(previous => {
+            const next = mergeMessages(previous, incoming).map(message =>
             response.recipient_read_at && message.sender === userId && !message.local_status
               ? { ...message, is_read: message.is_read || timestamp(message.created_at) < timestamp(response.recipient_read_at) ||
                   (timestamp(message.created_at) === timestamp(response.recipient_read_at) && message.id <= (response.recipient_read_id || '')) }
               : message
-          ));
+            );
+            return JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
+          });
           if (incoming.length) {
             since = incoming[incoming.length - 1].created_at;
             latestId = incoming[incoming.length - 1].id;
@@ -103,7 +106,7 @@ export function useConversationMessages(
     } catch (error) {
       if (current.current === conversationId) setSyncError(getApiErrorMessage(error));
     } finally { setLoadingHistory(false); }
-  }, [conversationId, messages, loadingHistory]);
+  }, [conversationId, messages, loadingHistory, api]);
 
   return { messages, setMessages, historyAvailable, loadingHistory, loadHistory, loadingMessages, syncError };
 }

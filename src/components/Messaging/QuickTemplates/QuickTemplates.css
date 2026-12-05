@@ -49,3 +49,6 @@
 .dark .quick-templates__btn:hover {
   background: #2f4931;
 }
+
+.quick-templates__list { max-height: 15dvh; overflow-y: auto; overscroll-behavior: contain; }
+.quick-templates__list[hidden] { display: none; }

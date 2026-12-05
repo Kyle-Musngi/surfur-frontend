@@ -20,6 +20,7 @@ export function PublicLayout() {
     }
     link.type = 'image/jpeg';
     link.href = '/surfur-logo.jpeg';
+    if (location.pathname === '/messages') window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname]);
 
   if (isLoading) {

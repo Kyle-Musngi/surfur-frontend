@@ -1,0 +1,5 @@
+<html><body><pre id="results">Running real browser viewport checks...</pre><iframe id="frame" style="border:0;height:700px"></iframe><script>
+const widths=[1280,768,390], results=[], frame=document.getElementById('frame');let index=0;
+function next(){frame.style.width=widths[index]+'px';frame.src='/tests/scroll-frame.html?width='+widths[index];}
+window.addEventListener('message', e=>{if(e.origin!==location.origin)return;if(e.data.error){document.getElementById('results').textContent+='\nFAIL '+e.data.error;return;}if(!e.data.results)return;results.push(...e.data.results);document.getElementById('results').textContent=results.join('\n');if(++index<widths.length)next();else document.getElementById('results').textContent+='\nALL 6 VIEWPORT/THEME CASES PASSED';});next();
+</script></body></html>

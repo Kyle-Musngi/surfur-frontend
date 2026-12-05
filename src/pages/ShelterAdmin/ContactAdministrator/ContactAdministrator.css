@@ -3,8 +3,8 @@
 .shelter-chat-shell {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 9.5rem);
-  min-height: 28rem;
+  height: calc(100dvh - 9.5rem);
+  min-height: 0;
   border-radius: 1.25rem;
   border: 1px solid var(--border-color);
   background-color: var(--bg-surface);

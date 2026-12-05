@@ -1,0 +1,6 @@
+.message-history { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; display: flex; overflow: hidden; }
+.message-history__viewport { min-height: 0; min-width: 0; width: 100%; overscroll-behavior-y: contain; overflow-anchor: none; }
+.message-history__content { display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
+.message-history__content > * { flex-shrink: 0; }
+.message-history__new { position: absolute; bottom: 0.75rem; left: 50%; transform: translateX(-50%); border-radius: 1rem; padding: 0.4rem 0.9rem; background: #d4ffc6; color: #1f5b25; border: 1px solid #9be087; font-weight: 700; cursor: pointer; }
+.messenger-thread > :not(.message-history), .admin-inbox-thread > :not(.message-history), .shelter-chat-shell > :not(.message-history) { flex-shrink: 0; }

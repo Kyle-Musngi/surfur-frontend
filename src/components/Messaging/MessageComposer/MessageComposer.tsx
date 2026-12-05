@@ -1,5 +1,5 @@
 import { IMAGE_ACCEPT, isSupportedImage } from '../../../utils/imageUploads';
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Image as ImageIcon, Paperclip, Send, X } from 'lucide-react';
 import './MessageComposer.css';
 
@@ -24,7 +24,7 @@ export function MessageComposer({
 }: MessageComposerProps) {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const docInputRef = useRef<HTMLInputElement>(null);
-  const [focused, setFocused] = useState(false);
+
 
   const handleSelectFiles = (fileList: FileList | null) => {
     if (!fileList) return;
@@ -63,7 +63,7 @@ export function MessageComposer({
   const canSend = (text.trim().length > 0 || files.length > 0) && !sending;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       if (canSend) onSend();
     }
@@ -136,15 +136,15 @@ export function MessageComposer({
           value={text}
           onChange={(e) => onTextChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          rows={focused || text.includes('\n') ? 3 : 1}
+          rows={2}
+          aria-label="Message"
           placeholder="Write a message... (Enter to send, Shift+Enter for new line)"
           className="msg-composer__input"
         />
 
         <button
           type="button"
+          aria-label="Send message"
           disabled={!canSend}
           onClick={onSend}
           className="msg-composer__send-btn"

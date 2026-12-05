@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import './QuickTemplates.css';
 
@@ -9,6 +10,7 @@ interface QuickTemplatesProps {
 }
 
 export function QuickTemplates({ mode, petName, inquiryRef, onSelectTemplate }: QuickTemplatesProps) {
+  const [expanded, setExpanded] = useState(true);
   const animalLabel = petName ? ` ${petName}` : ' this animal';
   const appLabel = inquiryRef ? ` (${inquiryRef})` : '';
 
@@ -73,11 +75,12 @@ export function QuickTemplates({ mode, petName, inquiryRef, onSelectTemplate }: 
 
   return (
     <div className="quick-templates" aria-label={mode === 'adopter' ? 'Quick inquiry templates' : 'Quick reply templates'}>
-      <span className="quick-templates__label">
+      <button type="button" className="quick-templates__label" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
         <Sparkles className="h-3.5 w-3.5 text-[#F4435A] dark:text-[#F48FB1]" />
         {mode === 'adopter' ? 'Quick Inquiries:' : 'Quick Replies:'}
-      </span>
-      <div className="quick-templates__list">
+      {expanded ? ' Hide' : ' Show'}
+      </button>
+      <div className="quick-templates__list" hidden={!expanded}>
         {templates.map((tpl) => (
           <button
             key={tpl.label}

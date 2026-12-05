@@ -1,5 +1,7 @@
+import { useConversationDraft } from '../../../components/Messaging/useConversationDraft';
+import { MessageHistory } from '../../../components/Messaging/MessageHistory';
 import { useConversationMessages, mergeMessages } from '../../../components/Messaging/useConversationMessages';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, Edit3, MessageCircle, PlusCircle } from 'lucide-react';
@@ -23,18 +25,14 @@ export function ShelterMessages() {
   const [selectedConvId, setSelectedConvId] = useState<string | null>(searchParams.get('conv'));
   const [search, setSearch] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const [composerText, setComposerText] = useState('');
-  const [composerFiles, setComposerFiles] = useState<File[]>([]);
+  const { composerText, setComposerText, composerFiles, setComposerFiles } = useConversationDraft(selectedConvId);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [failedPayloads, setFailedPayloads] = useState<Record<string, FormData>>({});
-  const bottomRef = useRef<HTMLDivElement>(null);
   const currentConversation = useRef(selectedConvId);
   const selectConversation = (id: string | null) => {
     currentConversation.current = id;
     setSelectedConvId(id);
-    setComposerText('');
-    setComposerFiles([]);
     setError(null);
     setSending(false);
   };
@@ -66,10 +64,6 @@ export function ShelterMessages() {
 
   const { messages, setMessages, historyAvailable, loadingHistory, loadHistory, loadingMessages, syncError } = useConversationMessages(selectedConvId, user?.id);
 
-  const latestMessageId = messages[messages.length - 1]?.id;
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [latestMessageId]);
 
   const handleStartWithShelter = async (shelterId: string) => {
     try {
@@ -219,7 +213,7 @@ export function ShelterMessages() {
                 onBackMobile={() => selectConversation(null)}
               />
 
-              <div className="admin-inbox-messages">
+              <MessageHistory className="admin-inbox-messages" conversationId={selectedConvId} messages={messages}>
           {loadingMessages && <Spinner size="sm" />}
           {historyAvailable && <button type="button" className="msg-quick-btn" disabled={loadingHistory} onClick={loadHistory}>{loadingHistory ? "Loading..." : "Load older messages"}</button>}
                 {messages.length === 0 ? (
@@ -240,8 +234,7 @@ export function ShelterMessages() {
                     />
                   ))
                 )}
-                <div ref={bottomRef} />
-              </div>
+              </MessageHistory>
 
               <MessageComposer
                 text={composerText}
