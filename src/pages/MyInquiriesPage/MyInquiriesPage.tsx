@@ -1,3 +1,4 @@
+import { ReportShelterAction } from '../../components/Complaints/ReportDialog';
 import './MyInquiriesPage.css';
 import { useQuery } from '@tanstack/react-query';
 import { adoptionsApi } from '../../api/adoptions';
@@ -76,6 +77,7 @@ export function MyInquiriesPage() {
                   <span className={`px-3 py-1 rounded-full text-xs font-bold ${INQUIRY_STATUS_COLORS[inq.status] || 'bg-[#FCE4EC] text-[#F4435A]'}`}>
                     {INQUIRY_STATUS_LABELS[inq.status] || inq.status}
                   </span>
+                  {inq.shelter && <ReportShelterAction shelterId={inq.shelter} shelterName={inq.shelter_name} inquiryId={inq.id} petId={inq.pet} source={['completed','rejected','withdrawn','declined'].includes(inq.status) ? 'history' : 'application'} />}
                   {inq.shelter && (
                     <Link
                       to={`/messages?shelter=${encodeURIComponent(inq.shelter)}${inq.pet ? `&pet=${encodeURIComponent(inq.pet)}` : ''}&inquiry=${encodeURIComponent(inq.id)}`}

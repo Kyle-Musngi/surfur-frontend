@@ -32,6 +32,9 @@ function active(destination: string) {
   expect(host.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
 }
 it.each([
+  ['/admin/shelter-reports/demo', '/admin/shelter-reports'],
+  ['/admin/user-reports/demo', '/admin/user-reports'],
+  ['/shelter/complaints/demo', '/shelter/complaints'],
   ['/admin/animals/add', '/admin/animals/add'],
   ['/admin/animals/demo/edit', '/admin/animals'],
   ['/admin/shelters/register', '/admin/shelters/register'],

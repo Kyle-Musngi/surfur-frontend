@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+  <body>
+    <h1>Fix 25 browser fixtures (mock API)</h1>
+    <pre id="results" style="white-space: pre-wrap">Running...</pre>
+    <iframe id="frame" style="border: 1px solid #ddd; height: 800px"></iframe>
+    <script>
+      const cases = [];
+      for (const width of [1280, 768, 390])
+        for (const role of ["adopter", "shelter_admin", "platform_admin"])
+          for (const dark of [false, true]) cases.push({ width, role, dark });
+      let index = 0;
+      const results = [];
+      const frame = document.getElementById("frame");
+      function next() {
+        const c = cases[index];
+        frame.style.width = c.width + "px";
+        frame.src =
+          "/tests/browser-complaints-frame.html?" + new URLSearchParams(c);
+      }
+      window.addEventListener("message", (e) => {
+        if (e.origin !== location.origin || !e.data.complaintTest) return;
+        results.push(e.data.result);
+        document.getElementById("results").textContent = results.join("\n");
+        if (e.data.failed) return;
+        if (++index < cases.length) next();
+        else
+          document.getElementById("results").textContent +=
+            "\nALL 18 BROWSER FIXTURE CASES PASSED";
+      });
+      next();
+    </script>
+  </body>
+</html>

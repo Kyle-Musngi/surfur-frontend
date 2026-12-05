@@ -18,6 +18,7 @@ interface MessageBubbleProps {
   isOwn: boolean;
   viewerRole?: 'adopter' | 'shelter_admin' | 'platform_admin';
   onRetry?: () => void;
+  onReport?: () => void;
   adminActions?: React.ReactNode;
 }
 
@@ -26,6 +27,7 @@ export function MessageBubble({
   isOwn,
   viewerRole = 'adopter',
   onRetry,
+  onReport,
   adminActions,
 }: MessageBubbleProps) {
   const timeStr = new Date(message.created_at).toLocaleTimeString([], {
@@ -51,6 +53,7 @@ export function MessageBubble({
         <AttachmentPreview attachments={message.attachments || []} />
         {adminActions && <div className="mt-2 pt-2 border-t border-black/10 dark:border-white/10">{adminActions}</div>}
       </div>
+      {onReport && <button type="button" onClick={onReport} className="text-[10px] text-[var(--text-muted)]" aria-label="Report message">Report message</button>}
       <div className="msg-meta">
         <span>{message.sender_name}</span>
         <span>·</span>
